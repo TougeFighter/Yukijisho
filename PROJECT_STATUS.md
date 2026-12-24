@@ -50,7 +50,16 @@
 - [x] `flutter analyze` reports no errors and no warnings in project code.
       The remaining 35 info-level notices are style/documentation notices from the vendored
       `third_party/dart_jieba` and a few lint infos in new code.
-- [ ] Release APK build (`flutter build apk --target-platform=android-arm64`) — see final build log.
+- [x] Release APK build succeeded (first Gradle run downloaded dependencies, ~28 min total).
+      - Universal APK: `yuuna/build/app/outputs/flutter-apk/app-release.apk` (480.8 MB, includes all ABIs).
+      - arm64 split APK: `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-arm64.apk`
+        (210.9 MB; copy at `yuuna/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`).
+      - Both use the debug signing key from the upstream Gradle config; verify with `apksigner`.
+- [x] Verified the built APK with `aapt2 dump badging`: package `app.jidoujisho.zh`, label `Jidoujisho 中文`,
+      version `2.9.1` (arm64 versionCode `20002`), native code `arm64-v8a` only in the split APK.
+- [x] Verified jieba segmentation and OpenCC conversion in a standalone Dart script:
+      `我喜欢学习中文` → `我|喜欢|学习|中文`, `我喜歡學習中文` → `我|喜歡|學習|中文`,
+      `图书馆`/`圖書館` stay whole, dictionary load `1523 ms`.
 - [ ] Not run on an Android device or emulator; AnkiDroid, WebView fonts and real dictionary search
       still need a manual check.
 
@@ -78,4 +87,5 @@ flutter build apk --target-platform=android-arm64
 On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins` symlinks. Create directory
 junctions there (for example with `mklink /J`) before running Flutter commands.
 
-Build output (arm64 release): `yuuna/build/app/outputs/flutter-apk/jidoujisho_zh_2.9.1-arm64.apk`
+Build output (arm64 release): `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-arm64.apk`
+(Flutter also copies it to `yuuna/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`).
