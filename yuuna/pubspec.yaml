@@ -156,6 +156,8 @@ dependency_overrides:
   gap: ^3.0.1 # Caused by spaces
   http: ^1.0.0
   logging: 1.1.1
+  # flutter_test from Flutter 3.13 pins stack_trace 1.11.0.
+  stack_trace: 1.11.0
   record_mp3_plus: ^1.2.0
   wakelock_windows:
     git:
@@ -168,6 +170,8 @@ dev_dependencies:
   dart_mappable_builder: ^4.0.0-dev.2
   dependency_validator: ^3.0.0
   flutter_lints: ^2.0.1
+  flutter_test:
+    sdk: flutter
   isar_generator: ^3.1.0+1
   
 flutter_icons:

@@ -60,6 +60,28 @@
 - [x] Verified jieba segmentation and OpenCC conversion in a standalone Dart script:
       `我喜欢学习中文` → `我|喜欢|学习|中文`, `我喜歡學習中文` → `我|喜歡|學習|中文`,
       `图书馆`/`圖書館` stay whole, dictionary load `1523 ms`.
+- [x] Added widget/unit tests in `yuuna/test/` (run with `flutter test` from `yuuna/`):
+      - `chinese_language_test.dart` (15 tests): simplified and traditional segmentation,
+        lossless mixed text, single-character fallback, highlight length, sentence splitting with
+        quotes/punctuation/newlines, sentence range selection, OpenCC conversion.
+      - `chinese_search_test.dart` (13 tests): real Isar database in a temp directory and the
+        production search function in a separate isolate. Covers exact term, pinyin reading,
+        simplified/traditional lookup, prefix fallback, startsWith, `?`/`？`/`*` wildcards,
+        whitespace normalisation, result limits and search history.
+      - Test run: `28 passed` with Flutter 3.13.5.
+- [x] Review fix: Chinese wildcard search with `?` used Isar `termMatches`, where `?` matches one
+      UTF-8 byte, not one Chinese character. Searches like `学?` returned nothing. Search now uses
+      `*` in the Isar prefilter and applies a Unicode-aware wildcard regex in Dart.
+- [x] Install fix: `applicationId` is `app.jidoujisho.zh` (upstream is `app.arianneorpilla.yuuna`),
+      so the fork installs next to Jidoujisho and does not replace it. The earlier arm64 APK was
+      the only usable file; the earlier `app-release.apk` had Flutter libs only for arm64, so
+      32-bit phones could not install it. The fork now builds split APKs for all three ABIs:
+      - `jidoujisho_zh_2.9.1-arm64.apk` (arm64-v8a, versionCode 20002)
+      - `jidoujisho_zh_2.9.1-armeabi.apk` (armeabi-v7a, versionCode 20001)
+      - `jidoujisho_zh_2.9.1-x86_64.apk` (x86_64, versionCode 20003)
+      The release signing config `forkDebug` uses the same debug certificate as before
+      (SHA-256 `db9ab294...`) and writes v1 JAR, v2 and v3 signatures.
+      `apksigner verify --min-sdk-version 21` shows v1/v2/v3 true for all split APKs.
 - [ ] Not run on an Android device or emulator; AnkiDroid, WebView fonts and real dictionary search
       still need a manual check.
 
@@ -87,5 +109,20 @@ flutter build apk --target-platform=android-arm64
 On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins` symlinks. Create directory
 junctions there (for example with `mklink /J`) before running Flutter commands.
 
-Build output (arm64 release): `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-arm64.apk`
-(Flutter also copies it to `yuuna/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`).
+Build output (all ABIs): `flutter build apk --split-per-abi --no-pub`
+- `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-arm64.apk`
+- `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-armeabi.apk`
+- `yuuna/build/app/outputs/apk/release/jidoujisho_zh_2.9.1-x86_64.apk`
+
+Flutter also copies them to `yuuna/build/app/outputs/flutter-apk/app-<abi>-release.apk`.
+
+## Install troubleshooting
+
+- The fork package is `app.jidoujisho.zh`; upstream Jidoujisho is `app.arianneorpilla.yuuna`.
+  Both apps can be installed at the same time.
+- If the phone has an old test build of `app.jidoujisho.zh` signed with another key, Android shows
+  "App not installed". Uninstall that old test build first, then install the new APK.
+- For a 32-bit phone use `jidoujisho_zh_2.9.1-armeabi.apk`; for a 64-bit phone use
+  `jidoujisho_zh_2.9.1-arm64.apk`. The old arm64-only APK cannot install on a 32-bit phone.
+- APKs are signed with the local Android debug key. This is fine for personal testing;
+  for public distribution, replace it with a private release key.

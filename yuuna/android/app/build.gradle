@@ -50,10 +50,23 @@ android {
         versionName flutterVersionName
     }
 
+    signingConfigs {
+        forkDebug {
+            storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            // Keep the JAR signature so older installers accept the APK.
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
     buildTypes {
       release {
          minifyEnabled true
-         signingConfig signingConfigs.debug
+         signingConfig signingConfigs.forkDebug
       }
 
       debug {

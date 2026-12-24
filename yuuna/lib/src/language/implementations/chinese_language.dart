@@ -40,6 +40,10 @@ class ChineseLanguage extends Language {
   static JiebaSegmenter? _segmenter;
   static bool _segmenterInitialised = false;
 
+  /// The bundled jieba dictionary asset path.
+  static const String dictionaryAssetPath =
+      'assets/language/chinese/jieba/dict.big.txt';
+
   /// Versioned file name for the bundled jieba dictionary.
   static const String _dictionaryFileName = 'jieba_dict_v1.txt';
 
@@ -73,14 +77,29 @@ class ChineseLanguage extends Language {
         await dictionaryFile.writeAsBytes(bytes, flush: true);
       }
 
-      JiebaSegmenter segmenter = JiebaSegmenter();
-      segmenter.initializeSync(dictPath: dictionaryFile.path);
-      _segmenter = segmenter;
-      _segmenterInitialised = true;
+      initializeSegmenterFromFile(dictionaryFile.path);
     } catch (error, stack) {
       debugPrint('Chinese segmenter could not be initialised: $error');
       debugPrint('$stack');
     }
+  }
+
+  /// Initialises the jieba segmenter from a dictionary file on disk.
+  ///
+  /// Exposed so tests can load the bundled dictionary directly.
+  @visibleForTesting
+  static void initializeSegmenterFromFile(String dictionaryPath) {
+    JiebaSegmenter segmenter = JiebaSegmenter();
+    segmenter.initializeSync(dictPath: dictionaryPath);
+    _segmenter = segmenter;
+    _segmenterInitialised = true;
+  }
+
+  /// Clears the loaded segmenter. Exposed for tests.
+  @visibleForTesting
+  static void resetSegmenterForTesting() {
+    _segmenter = null;
+    _segmenterInitialised = false;
   }
 
   static bool _isHanRune(int rune) {
@@ -275,6 +294,30 @@ Set<String> _scriptCandidates(String searchTerm) {
   return candidates;
 }
 
+/// Builds a Unicode-aware wildcard matcher for Chinese search.
+///
+/// Isar matches `?` against one UTF-8 byte, so a Chinese character needs three
+/// `?` marks there. Chinese search filters candidates in Dart instead.
+RegExp _wildcardRegExp(String pattern) {
+  StringBuffer buffer = StringBuffer('^');
+  for (int rune in pattern.runes) {
+    if (rune == 0x2A) {
+      buffer.write('.*');
+    } else if (rune == 0x3F) {
+      buffer.write('.');
+    } else {
+      buffer.write(RegExp.escape(String.fromCharCode(rune)));
+    }
+  }
+  buffer.write(r'$');
+  return RegExp(
+    buffer.toString(),
+    caseSensitive: false,
+    unicode: true,
+    dotAll: true,
+  );
+}
+
 String _trimToMaxLength(String text, int maxLength) {
   if (text.length <= maxLength) {
     return text;
@@ -365,30 +408,37 @@ Future<int?> prepareSearchResultsChineseLanguage(
         searchTerm.replaceAll('※', '*').replaceAll('？', '?');
     String noAsterisks = matchesTerm.replaceAll('*', '');
     bool questionMarkOnly = !matchesTerm.contains('*');
+    // Isar only needs the literal parts and `*` here. Dart checks `?`
+    // against whole characters after the candidates are loaded.
+    String isarPattern = matchesTerm.replaceAll('?', '*');
+    RegExp wildcardPattern = _wildcardRegExp(matchesTerm);
 
     List<DictionaryHeading> wildcardHeadings = [];
     try {
+      List<DictionaryHeading> candidates;
       if (questionMarkOnly) {
-        wildcardHeadings = database.dictionaryHeadings
+        candidates = database.dictionaryHeadings
             .where()
-            .termLengthEqualTo(searchTerm.length)
+            .termLengthEqualTo(matchesTerm.length)
             .filter()
-            .termMatches(matchesTerm, caseSensitive: false)
+            .termMatches(isarPattern, caseSensitive: false)
             .and()
             .entriesIsNotEmpty()
-            .limit(limit())
             .findAllSync();
       } else {
-        wildcardHeadings = database.dictionaryHeadings
+        candidates = database.dictionaryHeadings
             .where()
             .termLengthGreaterThan(noAsterisks.length, include: true)
             .filter()
-            .termMatches(matchesTerm, caseSensitive: false)
+            .termMatches(isarPattern, caseSensitive: false)
             .and()
             .entriesIsNotEmpty()
-            .limit(limit())
             .findAllSync();
       }
+      wildcardHeadings = candidates
+          .where((heading) => wildcardPattern.hasMatch(heading.term))
+          .take(limit())
+          .toList();
     } catch (error) {
       debugPrint('Chinese wildcard search failed: $error');
     }
