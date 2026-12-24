@@ -51,6 +51,108 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
     );
   }
 
+  Widget buildChineseSettings() {
+    TextStyle? captionStyle = TextStyle(
+      fontSize: 10,
+      color: theme.unselectedWidgetColor,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Space.semiBig(),
+        Padding(
+          padding: Spacing.of(context).insets.onlyLeft.small,
+          child: Text(
+            t.chinese_settings,
+            style: TextStyle(
+              fontSize: textTheme.bodySmall?.fontSize,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const Space.small(),
+        Padding(
+          padding: Spacing.of(context).insets.onlyLeft.small,
+          child: Text(t.chinese_script, style: captionStyle),
+        ),
+        JidoujishoDropdown<String>(
+          options: const ['auto', 'simplified', 'traditional'],
+          initialOption: appModel.chineseScript,
+          generateLabel: (value) {
+            switch (value) {
+              case 'simplified':
+                return t.chinese_script_simplified;
+              case 'traditional':
+                return t.chinese_script_traditional;
+              default:
+                return t.chinese_script_auto;
+            }
+          },
+          onChanged: (value) {
+            appModel.setChineseScript(value!);
+            setState(() {});
+          },
+        ),
+        const Space.small(),
+        Padding(
+          padding: Spacing.of(context).insets.onlyLeft.small,
+          child: Text(t.chinese_font, style: captionStyle),
+        ),
+        JidoujishoDropdown<String>(
+          options: const ['auto', 'NotoSansSC', 'NotoSansTC', 'system'],
+          initialOption: appModel.chineseFontFamilySetting,
+          generateLabel: (value) {
+            switch (value) {
+              case 'NotoSansSC':
+                return 'Noto Sans SC';
+              case 'NotoSansTC':
+                return 'Noto Sans TC';
+              case 'system':
+                return t.chinese_font_system;
+              default:
+                return t.chinese_font_auto;
+            }
+          },
+          onChanged: (value) {
+            appModel.setChineseFontFamily(value!);
+            setState(() {});
+          },
+        ),
+        const Space.small(),
+        Padding(
+          padding: Spacing.of(context).insets.onlyLeft.small,
+          child: Text(t.chinese_text_size, style: captionStyle),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                value: appModel.chineseTextSize,
+                min: 12,
+                max: 32,
+                divisions: 20,
+                label: appModel.chineseTextSize.round().toString(),
+                onChanged: (value) {
+                  appModel.setChineseTextSize(value);
+                  setState(() {});
+                },
+              ),
+            ),
+            SizedBox(
+              width: 32,
+              child: Text(
+                appModel.chineseTextSize.round().toString(),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
+        const Space.small(),
+      ],
+    );
+  }
+
   Widget buildContent() {
     ScrollController contentController = ScrollController();
 
@@ -117,6 +219,8 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
                 },
               ),
               const Space.small(),
+              if (appModel.targetLanguage is ChineseLanguage)
+                buildChineseSettings(),
               ListTile(
                 dense: true,
                 title: Text.rich(

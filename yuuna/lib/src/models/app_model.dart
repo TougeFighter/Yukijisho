@@ -401,12 +401,22 @@ class AppModel with ChangeNotifier {
   bool blockCreatorInitialMedia = false;
 
   /// Get the app-wide text style.
-  TextStyle get textStyle => TextStyle(
-        fontFamily: targetLanguage.defaultFontFamily,
-        fontFeatures: const [FontFeature('liga', 0)],
-        locale: targetLanguage.locale,
-        textBaseline: targetLanguage.textBaseline,
-      );
+  TextStyle get textStyle {
+    bool isChinese = targetLanguage is ChineseLanguage;
+    String? fontFamily = isChinese
+        ? ChineseFonts.effectiveChineseFontFamily(this)
+        : targetLanguage.defaultFontFamily;
+
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontFamilyFallback: isChinese
+          ? const ['NotoSansSC', 'NotoSansTC', 'sans-serif']
+          : null,
+      fontFeatures: const [FontFeature('liga', 0)],
+      locale: targetLanguage.locale,
+      textBaseline: targetLanguage.textBaseline,
+    );
+  }
 
   /// This override is a workaround required to theme the app-wide [TextTheme]
   /// based on the [Locale] and [TextBaseline] of the active target language.
@@ -709,6 +719,7 @@ class AppModel with ChangeNotifier {
       [
         JapaneseLanguage.instance,
         EnglishLanguage.instance,
+        ChineseLanguage.instance,
       ],
     );
 
@@ -1121,6 +1132,11 @@ class AppModel with ChangeNotifier {
       'ebook-reader',
       'ipadic',
       've',
+      'noto-sans-sc',
+      'noto-sans-tc',
+      'dart_jieba',
+      'chinese-dict',
+      'opencc',
     ];
 
     for (String packageName in packageNames) {
@@ -1375,6 +1391,11 @@ class AppModel with ChangeNotifier {
     if (notify) {
       notifyListeners();
     }
+  }
+
+  /// The resolved Chinese font family for the current settings.
+  String get chineseFontFamily {
+    return ChineseFonts.effectiveChineseFontFamily(this) ?? 'Roboto';
   }
 
   /// Get the current home tab index. The order of the tab indexes are based on
@@ -3466,18 +3487,65 @@ class AppModel with ChangeNotifier {
     await _preferences.put('auto_search_debounce_delay', debounceDelay);
   }
 
+  /// Default Chinese text size.
+  final double defaultChineseTextSize = 18;
+
   /// Default dictionary font size for meanings.
   final double defaultDictionaryFontSize = 16;
 
   /// The search debounce delay in milliseconds for searching in the app..
   double get dictionaryFontSize {
+    if (targetLanguage is ChineseLanguage) {
+      return chineseTextSize;
+    }
     return _preferences.get('dictionary_entry_font_size',
         defaultValue: defaultDictionaryFontSize);
   }
 
   /// Sets the debounce delay in milliseconds for searching in the app..
   void setDictionaryFontSize(double fontSize) async {
+    if (targetLanguage is ChineseLanguage) {
+      await setChineseTextSize(fontSize);
+      return;
+    }
     await _preferences.put('dictionary_entry_font_size', fontSize);
+  }
+
+  /// The selected Chinese script mode: auto, simplified, or traditional.
+  String get chineseScript {
+    return _preferences.get('chinese_script', defaultValue: 'auto');
+  }
+
+  /// Persist the Chinese script mode.
+  Future<void> setChineseScript(String script) async {
+    await _preferences.put('chinese_script', script);
+    notifyListeners();
+  }
+
+  /// The selected Chinese font setting: auto, NotoSansSC, NotoSansTC, or
+  /// system.
+  String get chineseFontFamilySetting {
+    return _preferences.get('chinese_font_family', defaultValue: 'auto');
+  }
+
+  /// Persist the Chinese font setting.
+  Future<void> setChineseFontFamily(String fontFamily) async {
+    await _preferences.put('chinese_font_family', fontFamily);
+    notifyListeners();
+  }
+
+  /// The target Chinese text size.
+  double get chineseTextSize {
+    final double value = (_preferences
+            .get('chinese_text_size', defaultValue: defaultChineseTextSize) as num)
+        .toDouble();
+    return value.clamp(12, 32).toDouble();
+  }
+
+  /// Persist the target Chinese text size.
+  Future<void> setChineseTextSize(double size) async {
+    await _preferences.put('chinese_text_size', size.clamp(12, 32).toDouble());
+    notifyListeners();
   }
 
   /// The search debounce delay in milliseconds for searching in the app..

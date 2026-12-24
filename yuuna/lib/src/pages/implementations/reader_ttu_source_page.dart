@@ -11,6 +11,7 @@ import 'package:local_assets_server/local_assets_server.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:spaces/spaces.dart';
 import 'package:yuuna/creator.dart';
+import 'package:yuuna/language.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
@@ -376,10 +377,12 @@ class _ReaderTtuSourcePageState extends BaseSourcePageState<ReaderTtuSourcePage>
         }
 
         await controller.evaluateJavascript(source: javascriptToExecute);
+        await applyChineseFonts(controller);
         Future.delayed(const Duration(seconds: 1), _focusNode.requestFocus);
       },
       onTitleChanged: (controller, title) async {
         await controller.evaluateJavascript(source: javascriptToExecute);
+        await applyChineseFonts(controller);
 
         if (mediaSource.adaptTtuTheme) {
           setDictionaryColors();
@@ -724,6 +727,47 @@ xhr.onload = function(e) {
 };
 xhr.send();
 ''';
+
+  /// Injects and applies the bundled Chinese fonts in the TTU WebView.
+  Future<void> applyChineseFonts(InAppWebViewController controller) async {
+    if (appModel.targetLanguage is! ChineseLanguage) {
+      return;
+    }
+
+    String setting = appModel.chineseFontFamilySetting;
+    String family;
+    if (setting == 'system') {
+      family = '';
+    } else if (setting == 'NotoSansSC' || setting == 'NotoSansTC') {
+      family = setting;
+    } else {
+      family = appModel.chineseScript == 'traditional'
+          ? 'NotoSansTC'
+          : 'NotoSansSC';
+    }
+
+    String familyCss = family.isEmpty ? '' : '"$family", ';
+    String js = '''
+(function() {
+  var style = document.getElementById('jidoujisho-chinese-fonts');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'jidoujisho-chinese-fonts';
+    (document.head || document.documentElement).appendChild(style);
+  }
+  style.textContent = '@font-face { font-family: "NotoSansSC"; src: url("/fonts/NotoSansSC-Variable.ttf") format("truetype"); font-weight: 100 900; } @font-face { font-family: "NotoSansTC"; src: url("/fonts/NotoSansTC-Variable.ttf") format("truetype"); font-weight: 100 900; }';
+  window.localStorage.setItem('fontFamilyGroupOne', '$family');
+  window.localStorage.setItem('fontFamilyGroupTwo', '$family');
+  window.localStorage.setItem('fontSize', '${appModel.chineseTextSize.round()}');
+  document.documentElement.style.setProperty('--font-family-serif', '${familyCss}serif');
+  document.documentElement.style.setProperty('--font-family-sans-serif', '${familyCss}sans-serif');
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function() { window.dispatchEvent(new Event('resize')); });
+  }
+})();
+''';
+    await controller.evaluateJavascript(source: js);
+  }
 
   /// This is executed upon page load and change.
   /// More accurate readability courtesy of

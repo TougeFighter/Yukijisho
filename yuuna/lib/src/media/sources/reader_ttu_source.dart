@@ -88,6 +88,8 @@ class ReaderTtuSource extends ReaderMediaSource {
       return 52059;
     } else if (language is EnglishLanguage) {
       return 52060;
+    } else if (language is ChineseLanguage) {
+      return 52061;
     }
 
     throw UnimplementedError();
@@ -281,13 +283,30 @@ class ReaderTtuSource extends ReaderMediaSource {
                   await controller.evaluateJavascript(
                       source:
                           'javascript:window.localStorage.setItem("writingMode", "horizontal-tb")');
+                  int fontSize = appModel.targetLanguage is ChineseLanguage
+                      ? appModel.chineseTextSize.round()
+                      : 16;
                   await controller.evaluateJavascript(
                       source:
-                          'javascript:window.localStorage.setItem("fontSize", 16)');
+                          'javascript:window.localStorage.setItem("fontSize", $fontSize)');
+                  if (appModel.targetLanguage is ChineseLanguage) {
+                    String family = appModel.chineseFontFamilySetting == 'system'
+                        ? ''
+                        : appModel.chineseFontFamily;
+                    await controller.evaluateJavascript(
+                        source:
+                            'javascript:window.localStorage.setItem("fontFamilyGroupOne", "$family")');
+                    await controller.evaluateJavascript(
+                        source:
+                            'javascript:window.localStorage.setItem("fontFamilyGroupTwo", "$family")');
+                  }
                 } else {
+                  int fontSize = appModel.targetLanguage is ChineseLanguage
+                      ? appModel.chineseTextSize.round()
+                      : 24;
                   await controller.evaluateJavascript(
                       source:
-                          'javascript:window.localStorage.setItem("fontSize", 24)');
+                          'javascript:window.localStorage.setItem("fontSize", $fontSize)');
                 }
 
                 items = [];

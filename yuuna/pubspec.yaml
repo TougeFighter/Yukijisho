@@ -25,6 +25,8 @@ dependencies:
   collection:
   copy_with_extension: ^5.0.2
   crop_image: ^1.0.4
+  dart_jieba:
+    path: third_party/dart_jieba
   dart_mappable: ^4.0.0-dev.1
   device_info_plus: ^8.1.0
   dio: ^5.1.1
@@ -183,6 +185,7 @@ flutter:
     - assets/licenses/
     - assets/meta/
     - assets/language/japanese/ipadic/
+    - assets/language/chinese/jieba/
     - assets/ttu-ebook-reader/
     - assets/ttu-ebook-reader/_app/
     - assets/ttu-ebook-reader/_app/immutable/
@@ -207,3 +210,9 @@ flutter:
         - asset: assets/fonts/NotoSansJP-Regular.otf
         - asset: assets/fonts/NotoSansJP-Bold.otf
           weight: 700
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/ttu-ebook-reader/fonts/NotoSansSC-Variable.ttf
+    - family: NotoSansTC
+      fonts:
+        - asset: assets/ttu-ebook-reader/fonts/NotoSansTC-Variable.ttf

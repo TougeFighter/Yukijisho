@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:spaces/spaces.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:yuuna/language.dart';
@@ -296,8 +295,12 @@ class _SubtitleOptionsDialogPage
                             if (appModel.targetLanguage is JapaneseLanguage) {
                               launchUrlString(
                                   'https://fonts.google.com/?subset=japanese');
+                            } else if (appModel.targetLanguage is ChineseLanguage) {
+                              launchUrlString(
+                                  'https://fonts.google.com/?subset=chinese-simplified');
+                            } else {
+                              launchUrlString('https://fonts.google.com/');
                             }
-                            launchUrlString('https://fonts.google.com/');
                           },
                           icon: Icons.font_download,
                         ),
@@ -397,9 +400,7 @@ class _SubtitleOptionsDialogPage
         newWidth >= 0 &&
         newBlur >= 0) {
       RegExp(newRegexFilter);
-      try {
-        GoogleFonts.getFont(newFontName);
-      } catch (e) {
+      if (!ChineseFonts.isValidSubtitleFontName(newFontName)) {
         newFontName = '';
       }
 

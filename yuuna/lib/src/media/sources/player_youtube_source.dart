@@ -157,6 +157,10 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     required WidgetRef ref,
     required AppModel appModel,
   }) {
+    if (getTrendingPlaylistId(appModel.targetLanguage) == null) {
+      return const SizedBox.shrink();
+    }
+
     return FloatingSearchBarAction(
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
@@ -422,8 +426,18 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     int targetLanguageIndex = -1;
     int appLanguageIndex = -1;
 
-    targetLanguageIndex = metadataList.indexWhere(
-        (e) => e.contains('[${appModel.targetLanguage.languageCode}]'));
+    bool matchesTargetLanguageMetadata(String metadata) {
+      if (metadata.contains('[${appModel.targetLanguage.languageCode}]')) {
+        return true;
+      }
+      if (appModel.targetLanguage is ChineseLanguage) {
+        return RegExp(r'\[zh(-[A-Za-z0-9]+)?\]').hasMatch(metadata);
+      }
+      return false;
+    }
+
+    targetLanguageIndex =
+        metadataList.indexWhere(matchesTargetLanguageMetadata);
     appLanguageIndex = metadataList
         .indexWhere((e) => e.contains('[${appModel.appLocale.languageCode}]'));
 
@@ -432,8 +446,8 @@ class PlayerYoutubeSource extends PlayerMediaSource {
       targetLanguageItem = subtitlesList.removeAt(targetLanguageIndex);
     }
 
-    targetLanguageIndex = metadataList.indexWhere(
-        (e) => e.contains('[${appModel.targetLanguage.languageCode}]'));
+    targetLanguageIndex =
+        metadataList.indexWhere(matchesTargetLanguageMetadata);
     appLanguageIndex = metadataList
         .indexWhere((e) => e.contains('[${appModel.appLocale.languageCode}]'));
 

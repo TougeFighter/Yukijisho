@@ -429,5 +429,14 @@
     "video_unavailable": "Video Unavailable",
     "video_unavailable_content": "Cannot fetch streams. There may be restrictions in place that prevent watching this video.",
     "video_file_error": "Cannot Load File",
-    "video_file_error_content": "Unable to load the video file. Please ensure this file exists and is located in a directory accessible by the application."
+    "video_file_error_content": "Unable to load the video file. Please ensure this file exists and is located in a directory accessible by the application.",
+    "chinese_settings": "Chinese language settings",
+    "chinese_script": "Script",
+    "chinese_script_auto": "Auto",
+    "chinese_script_simplified": "Simplified",
+    "chinese_script_traditional": "Traditional",
+    "chinese_font": "Chinese font",
+    "chinese_font_auto": "Auto",
+    "chinese_font_system": "System",
+    "chinese_text_size": "Chinese text size"
   }

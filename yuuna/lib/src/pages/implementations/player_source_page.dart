@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_vlc_player/flutter_vlc_player.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_value_listenable_builder/multi_value_listenable_builder.dart';
 import 'package:receive_intent/receive_intent.dart';
 import 'package:share_plus/share_plus.dart';
@@ -2345,30 +2344,20 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
   /// Subtitle outline text style.
   ///
-  TextStyle get subtitleOutlineStyle =>
-      _subtitleOptionsNotifier.value.fontName.trim().isEmpty
-          ? TextStyle(
-              fontSize: _subtitleOptionsNotifier.value.fontSize,
-              foreground: subtitlePaintStyle,
-            )
-          : GoogleFonts.getFont(
-              _subtitleOptionsNotifier.value.fontName,
-              fontSize: _subtitleOptionsNotifier.value.fontSize,
-              foreground: subtitlePaintStyle,
-            );
+  TextStyle get subtitleOutlineStyle => ChineseFonts.subtitleStyle(
+        appModel: appModel,
+        fontName: _subtitleOptionsNotifier.value.fontName,
+        fontSize: _subtitleOptionsNotifier.value.fontSize,
+        foreground: subtitlePaintStyle,
+      );
 
   /// Subtitle text style.
-  TextStyle get subtitleTextStyle =>
-      _subtitleOptionsNotifier.value.fontName.trim().isEmpty
-          ? TextStyle(
-              fontSize: _subtitleOptionsNotifier.value.fontSize,
-              color: Colors.white,
-            )
-          : GoogleFonts.getFont(
-              _subtitleOptionsNotifier.value.fontName,
-              fontSize: _subtitleOptionsNotifier.value.fontSize,
-              color: Colors.white,
-            );
+  TextStyle get subtitleTextStyle => ChineseFonts.subtitleStyle(
+        appModel: appModel,
+        fontName: _subtitleOptionsNotifier.value.fontName,
+        fontSize: _subtitleOptionsNotifier.value.fontSize,
+        color: Colors.white,
+      );
 
   /// This is used to set the search term upon pressing on a character
   /// or selecting text.

@@ -1,0 +1,81 @@
+# PROJECT_STATUS — Chinese fork of Jidoujisho
+
+## Base
+
+- Repository: `https://github.com/arianneorpilla/jidoujisho`
+- Base commit: `cc7e49256bb81a64f6bcabfa2bb9a75920bba293` (`Version bump`, version `2.9.1+200`)
+- Active app: `yuuna/` (`chisa/` and `legacy/` are not changed)
+- License: GPL-3.0
+
+## Implemented
+
+- [x] Added `ChineseLanguage` (`中文`, `zh-CN`, `zho`) and registered it in `AppModel.populateLanguages()`.
+- [x] Vendored `dart_jieba` 1.0.1 in `yuuna/third_party/dart_jieba/` with SDK constraint lowered to Dart 3.0
+      and extended CJK ranges. It compiles with the project's Dart 3.1.2.
+- [x] Added `dict.big.txt` from `jieba_flutter` 0.2.0 as `yuuna/assets/language/chinese/jieba/dict.big.txt`.
+      It is copied to application support on first use and loaded by the vendored segmenter.
+- [x] `ChineseLanguage.textToWords` keeps the source text lossless (spaces, punctuation, Latin/digits),
+      uses jieba for Han runs, and falls back to single characters if the segmenter is unavailable.
+- [x] `ChineseLanguage.getGuessHighlightLength` limits segmentation to a 64-code-unit window.
+- [x] `ChineseLanguage.getSentences` handles Chinese sentence boundaries and keeps closing quotes/brackets.
+- [x] Added `prepareSearchResultsChineseLanguage` using the existing Isar database and schemas:
+      exact term lookup, pinyin exact `reading` lookup, simplified/traditional character conversion
+      (OpenCC table), longest-prefix lookup, `startsWith` fallback, wildcard support, history storage.
+- [x] Added Chinese settings to `LanguageDialogPage` when `中文` is selected:
+      script (`auto`, `simplified`, `traditional`), font (`auto`, Noto Sans SC, Noto Sans TC, system),
+      and text size (12–32, default 18). Stored in Hive keys `chinese_script`,
+      `chinese_font_family`, `chinese_text_size`.
+- [x] Bundled Noto Sans SC and Noto Sans TC variable fonts once under
+      `yuuna/assets/ttu-ebook-reader/fonts/` and declared them in `pubspec.yaml`.
+- [x] `AppModel.textStyle` uses the selected Chinese font; `dictionaryFontSize` follows
+      `chinese_text_size` when Chinese is active.
+- [x] Subtitle styling uses the bundled fonts when selected or when the font field is empty for Chinese;
+      `SubtitleOptionsDialogPage` accepts local Chinese font names and links to Chinese Google Fonts.
+- [x] TTU Ebook Reader: new port `52061` for Chinese, injected `@font-face` rules, localStorage font and
+      size keys, CSS variables, and resize event after `document.fonts.ready`.
+- [x] YouTube subtitle track selection accepts `zh`, `zh-CN`, `zh-TW`, `zh-Hans`, `zh-Hant`.
+      Trending button is hidden when no trending playlist exists for the language.
+- [x] Forvo enhancement uses the Chinese pronunciation list class.
+- [x] Added `zh-CN` default Anki mapping (enhancements and actions) without Japanese-only enhancements;
+      added Chinese font fallbacks to the standard Anki model CSS in `MainActivity.java`.
+- [x] Changed `applicationId` to `app.jidoujisho.zh`, app label to `Jidoujisho 中文`, and APK name prefix to
+      `jidoujisho_zh` so the fork installs next to the original app.
+- [x] Added license/attribution assets: Noto Sans SC/TC (OFL), `dart_jieba` (MIT), `dict.big.txt` (GPL-3.0),
+      OpenCC conversion tables (Apache-2.0); registered them in `AppModel.injectAssetLicenses()`.
+- [x] Added 9 English UI strings for Chinese settings to `strings.i18n.json` and `strings.g.dart`.
+
+## Verification
+
+- [x] `flutter pub get` succeeded on the PC toolchain (Flutter 3.13.5, Dart 3.1.2, JDK 11).
+- [x] `flutter analyze` reports no errors and no warnings in project code.
+      The remaining 35 info-level notices are style/documentation notices from the vendored
+      `third_party/dart_jieba` and a few lint infos in new code.
+- [ ] Release APK build (`flutter build apk --target-platform=android-arm64`) — see final build log.
+- [ ] Not run on an Android device or emulator; AnkiDroid, WebView fonts and real dictionary search
+      still need a manual check.
+
+## Known limitations / next steps
+
+- Dictionary search converts simplified/traditional characters 1:1 and does not convert regional phrases
+  such as `软件` ↔ `軟體`.
+- Pinyin lookup is exact `reading` matching; there is no tone-insensitive or fuzzy pinyin search.
+- The UI shows English labels; new Chinese settings have English captions.
+- `dict.big.txt` is loaded from text on first use (about 9 MB). Startup may take a moment while it is parsed.
+- If the segmenter asset fails to load, Chinese text is split into single characters.
+- `chinese_text_size` is applied to the dictionary font size and TTU initial font size; other text surfaces
+  still use their existing font size settings.
+- Mokuro text layer was not modified; check its font display on a device.
+
+## Restart instructions
+
+```bash
+cd yuuna
+flutter pub get
+flutter analyze
+flutter build apk --target-platform=android-arm64
+```
+
+On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins` symlinks. Create directory
+junctions there (for example with `mklink /J`) before running Flutter commands.
+
+Build output (arm64 release): `yuuna/build/app/outputs/flutter-apk/jidoujisho_zh_2.9.1-arm64.apk`

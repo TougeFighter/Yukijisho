@@ -1,7 +1,7 @@
 /// Generated file. Do not edit.
 ///
 /// Locales: 1
-/// Strings: 397
+/// Strings: 406
 ///
 /// Built on 2023-09-30 at 09:59 UTC
 
@@ -541,6 +541,15 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get video_unavailable_content => 'Cannot fetch streams. There may be restrictions in place that prevent watching this video.';
 	String get video_file_error => 'Cannot Load File';
 	String get video_file_error_content => 'Unable to load the video file. Please ensure this file exists and is located in a directory accessible by the application.';
+	String get chinese_settings => 'Chinese language settings';
+	String get chinese_script => 'Script';
+	String get chinese_script_auto => 'Auto';
+	String get chinese_script_simplified => 'Simplified';
+	String get chinese_script_traditional => 'Traditional';
+	String get chinese_font => 'Chinese font';
+	String get chinese_font_auto => 'Auto';
+	String get chinese_font_system => 'System';
+	String get chinese_text_size => 'Chinese text size';
 }
 
 // Path: retrying_in
@@ -976,6 +985,15 @@ extension on _StringsEn {
 			case 'video_unavailable_content': return 'Cannot fetch streams. There may be restrictions in place that prevent watching this video.';
 			case 'video_file_error': return 'Cannot Load File';
 			case 'video_file_error_content': return 'Unable to load the video file. Please ensure this file exists and is located in a directory accessible by the application.';
+			case 'chinese_settings': return 'Chinese language settings';
+			case 'chinese_script': return 'Script';
+			case 'chinese_script_auto': return 'Auto';
+			case 'chinese_script_simplified': return 'Simplified';
+			case 'chinese_script_traditional': return 'Traditional';
+			case 'chinese_font': return 'Chinese font';
+			case 'chinese_font_auto': return 'Auto';
+			case 'chinese_font_system': return 'System';
+			case 'chinese_text_size': return 'Chinese text size';
 			default: return null;
 		}
 	}

@@ -43,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "app.arianneorpilla.yuuna"
+        applicationId "app.jidoujisho.zh"
         minSdkVersion 24
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()
@@ -69,7 +69,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            def appName = "jidoujisho_yuuna"
+            def appName = "jidoujisho_zh"
             def buildType = variant.buildType.name
             def architecture = output.getFilter(com.android.build.OutputFile.ABI)
             def newName
