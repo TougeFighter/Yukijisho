@@ -90,8 +90,17 @@
       - `adb install -r -d` behavior: armeabi (20001) → arm64 (20002) is an upgrade and succeeds;
         arm64 → armeabi fails with `INSTALL_FAILED_VERSION_DOWNGRADE` unless the app is uninstalled
         first.
-- [ ] Not tested on a physical phone; AnkiDroid, WebView fonts and real dictionary search
-      still need a manual check.
+- [x] Emulator check on Android 16 (API 36), 4 KB page size: x86_64 and arm64 APKs install;
+      x86_64 APK launches and shows the home screen.
+- [ ] 16 KB page-size devices are NOT supported yet. On the Android 16 16 KB emulator the APKs
+      install (with the system page-size compatibility warning), but the arm64 APK crashes at
+      launch: `dlopen failed: ".../lib/arm64/libflutter.so" program alignment (4096) cannot be
+      smaller than system page size (16384)`. `libflutter.so`, `libvlc.so`, `libisar.so` and other
+      native libs are built with 4 KB alignment (NDK 21 / Flutter 3.13). Fixing this needs a newer
+      Flutter engine and native libraries rebuilt with 16 KB alignment (NDK r28+), which is a large
+      upgrade. HyperOS on Android 16 may also refuse to install such an APK.
+- [ ] Not tested on a physical phone (Redmi Note 17 Pro, Android 16); AnkiDroid, WebView fonts
+      and real dictionary search still need a manual check.
 
 ## Known limitations / next steps
 
