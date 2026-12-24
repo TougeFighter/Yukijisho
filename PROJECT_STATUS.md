@@ -82,7 +82,15 @@
       The release signing config `forkDebug` uses the same debug certificate as before
       (SHA-256 `db9ab294...`) and writes v1 JAR, v2 and v3 signatures.
       `apksigner verify --min-sdk-version 21` shows v1/v2/v3 true for all split APKs.
-- [ ] Not run on an Android device or emulator; AnkiDroid, WebView fonts and real dictionary search
+- [x] Emulator check (Android 11 / API 30, x86_64, WHPX, headless):
+      - `jidoujisho_zh_2.9.1-x86_64.apk`, `-arm64.apk` and `-armeabi.apk` all install with
+        `Success` on a clean system.
+      - The app launches as `Jidoujisho 中文` (package `app.jidoujisho.zh`, separate from upstream
+        `app.arianneorpilla.yuuna`) and shows the First-Time Setup screen. No crash in logcat.
+      - `adb install -r -d` behavior: armeabi (20001) → arm64 (20002) is an upgrade and succeeds;
+        arm64 → armeabi fails with `INSTALL_FAILED_VERSION_DOWNGRADE` unless the app is uninstalled
+        first.
+- [ ] Not tested on a physical phone; AnkiDroid, WebView fonts and real dictionary search
       still need a manual check.
 
 ## Known limitations / next steps
