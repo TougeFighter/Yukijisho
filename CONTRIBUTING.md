@@ -20,7 +20,7 @@ Use the Bug Report issue template and include:
 
 ## Suggesting features
 
-Use the Feature Request template. Describe the problem first, then the proposed solution. Do not promise or request paid features; the project stays free under GPL-3.0.
+Use the Feature Request template. Describe the problem first, then the proposed solution. You can also send ideas to the maintainer on Telegram: [@onetwothrr](https://t.me/onetwothrr). Do not promise or request paid features; the project stays free under GPL-3.0.
 
 ## Development setup
 

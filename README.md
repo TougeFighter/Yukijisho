@@ -18,6 +18,7 @@
 - [Building from source](#building-from-source)
 - [Compatibility](#compatibility)
 - [Known limitations](#known-limitations)
+- [Support and contact](#support-and-contact)
 - [Credits and upstream](#credits-and-upstream)
 - [License](#license)
 
@@ -142,6 +143,13 @@ Notes:
 - Simplified and traditional conversion is character by character and does not convert regional phrases.
 - `dict.big.txt` is loaded from text on first use. The first start with Chinese can take a moment.
 - More details are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Support and contact
+
+Yukijisho is free software under GPL-3.0 and has no paid features. Donations are optional and help with development:
+
+- **Donations:** <https://boosty.to/tougefighter>
+- **Telegram:** [@onetwothrr](https://t.me/onetwothrr) for questions, feedback and feature suggestions
 
 ## Credits and upstream
 
