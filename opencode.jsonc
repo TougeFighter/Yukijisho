@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/~anthropic/claude-sonnet-latest",
+  "default_agent": "build",
+  "share": "disabled",
+  "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "$HOME/.local/share/opencode/*", "effect": "deny" },
+    { "action": "read", "resource": "$HOME/.config/opencode/*", "effect": "deny" },
+    { "action": "edit", "resource": "$HOME/.local/share/opencode/*", "effect": "deny" },
+    { "action": "edit", "resource": "$HOME/.config/opencode/*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" }
+  ]
+}
