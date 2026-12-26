@@ -26,7 +26,7 @@
 
 Jidoujisho is a video player, reading aid, dictionary and flashcard creation toolkit for language learners. Yukijisho keeps the original application and its workflow, and adds features that are useful for Chinese learners and for users who study more than one language.
 
-Yukijisho is planned as a universal tool for learning any language. The goal is support for all languages over time. Chinese is supported now; other languages will be added later. To ask for the language you need sooner, write to [@onetwothrr](https://t.me/onetwothrr) on Telegram.
+Yukijisho is planned as a universal tool for learning any language. The goal is support for all languages over time. Chinese and Japanese are supported now; other languages will be added later. To ask for the language you need sooner, write to [@onetwothrr](https://t.me/onetwothrr) on Telegram.
 
 The current source tree builds **Yukijisho Beta** (version `2.10.0-beta.1`, version code `209`, package `app.jidoujisho.zh.beta`).
 
