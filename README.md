@@ -118,7 +118,7 @@ These are real screenshots from a test phone. They show the home screen only.
 
 - **Package:** `app.jidoujisho.zh.beta` (Yukijisho Beta). It installs next to the original Jidoujisho (`app.arianneorpilla.yuuna`) and next to earlier `app.jidoujisho.zh` builds. Each package keeps its own data.
 - **Android:** 7.0 (API 24) or newer. The release APK is built with the `android-arm64` Flutter target and tested on arm64 phones.
-- **Signing:** current builds are signed with the local Android debug key through the `forkDebug` signing config in `yuuna/android/app/build.gradle`. This is fine for testing and beta builds, but a private release key is recommended before stable public releases.
+- **Signing:** beta APKs are signed with the local Android debug key through the `forkDebug` signing config in `yuuna/android/app/build.gradle`, so beta updates install over older beta builds. A build signed with a private release key cannot be installed over a beta build; uninstall the old app first, which deletes its data.
 
 ## Updating
 
@@ -155,7 +155,13 @@ flutter test
 
 Notes:
 
-- The release build uses the signing config `forkDebug`, which reads `~/.android/debug.keystore` (password `android`, alias `androiddebugkey`). Create that file or change the signing config before you distribute builds.
+- The default release build uses the signing config `forkDebug`, which reads `~/.android/debug.keystore` (password `android`, alias `androiddebugkey`), so beta updates install in place. For a public release, create `yuuna/android/key.properties` (gitignored) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword` pointing to a private keystore kept outside the repository, then build with the release key:
+
+  ```bash
+  flutter build apk --target-platform android-arm64 --no-pub --android-project-arg=releaseSigning=true
+  ```
+
+  The APK is signed with v1, v2 and v3 signatures using that key. Back up the keystore and passwords: future updates must be signed with the same key. A release-key APK cannot be installed over a debug-signed beta build.
 - On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins`. Create the links or enable Developer Mode before Flutter commands.
 - Upstream's generated files are committed. Run `flutter pub run build_runner build --delete-conflicting-outputs` only if you change models or i18n sources.
 - GitHub Actions runs analyze, tests and the arm64 build on every change to `yuuna/**`; see `.github/workflows/main.yml`.

@@ -21,6 +21,19 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
+// Release signing is opt-in so debug-signed beta builds update in place.
+def useReleaseSigning = project.hasProperty('releaseSigning') &&
+        project.property('releaseSigning') == 'true' &&
+        keystorePropertiesFile.exists()
+
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
@@ -61,12 +74,25 @@ android {
             enableV2Signing true
             enableV3Signing true
         }
+        if (useReleaseSigning) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
     }
 
     buildTypes {
       release {
          minifyEnabled true
-         signingConfig signingConfigs.forkDebug
+         signingConfig useReleaseSigning
+                 ? signingConfigs.findByName('release')
+                 : signingConfigs.forkDebug
       }
 
       debug {

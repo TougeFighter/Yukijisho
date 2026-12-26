@@ -118,7 +118,7 @@ Yukijisho задуман как универсальный инструмент 
 
 - **Пакет:** `app.jidoujisho.zh.beta` (Yukijisho Beta). Ставится рядом с оригинальным Jidoujisho (`app.arianneorpilla.yuuna`) и со старыми сборками `app.jidoujisho.zh`. У каждого пакета свои данные.
 - **Android:** 7.0 (API 24) или новее. Релизный APK собран с целью Flutter `android-arm64` и проверен на arm64-телефонах.
-- **Подпись:** текущие сборки подписаны локальным debug-ключом Android через конфиг `forkDebug` в `yuuna/android/app/build.gradle`. Это подходит для тестов и беты, но для стабильных публичных релизов лучше приватный релизный ключ.
+- **Подпись:** бета-APK подписаны локальным debug-ключом Android через конфиг `forkDebug` в `yuuna/android/app/build.gradle`, поэтому обновления беты ставятся поверх старых сборок с сохранением данных. Сборка, подписанная приватным релизным ключом, поверх беты не установится: сначала нужно удалить старое приложение, его данные при этом будут потеряны.
 
 ## Обновление
 
@@ -155,7 +155,13 @@ flutter test
 
 Заметки:
 
-- Релизная сборка использует конфиг `forkDebug`: он читает `~/.android/debug.keystore` (пароль `android`, alias `androiddebugkey`). Создайте этот файл или поменяйте конфиг подписи перед раздачей сборок.
+- По умолчанию релизная сборка использует конфиг `forkDebug`: он читает `~/.android/debug.keystore` (пароль `android`, alias `androiddebugkey`), поэтому обновления беты ставятся поверх. Для публичного релиза создайте `yuuna/android/key.properties` (файл в `.gitignore`) с полями `storeFile`, `storePassword`, `keyAlias` и `keyPassword`, указывающими на приватный keystore вне репозитория, и соберите с релизным ключом:
+
+  ```bash
+  flutter build apk --target-platform android-arm64 --no-pub --android-project-arg=releaseSigning=true
+  ```
+
+  APK подписывается схемами v1, v2 и v3 этим ключом. Храните keystore и пароли в надёжном месте: будущие обновления должны быть подписаны тем же ключом. APK с релизным ключом не установится поверх беты, подписанной debug-ключом.
 - В Windows без режима разработчика Flutter не может создать `.symlinks/plugins`. Включите режим разработчика или создайте ссылки до команд Flutter.
 - Сгенерированные файлы upstream лежат в репозитории. `flutter pub run build_runner build --delete-conflicting-outputs` нужен только при изменении моделей или исходников i18n.
 - GitHub Actions запускает analyze, тесты и arm64-сборку при каждом изменении в `yuuna/**`; см. `.github/workflows/main.yml`.
