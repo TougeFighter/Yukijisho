@@ -1,6 +1,6 @@
 # Yukijisho
 
-<p align="center"><img src="docs/icon.png" alt="Yukijisho icon" width="128"></p>
+<p align="center"><img src="docs/icon.png" alt="Yukijisho icon" width="320"></p>
 
 **Yukijisho** is an independent, community fork of [Jidoujisho](https://github.com/arianneorpilla/jidoujisho), a full-featured immersion language learning suite for Android. This fork adds Mandarin Chinese support, per-language data profiles, AI provider choice, sentence TTS, Anki reading fixes and other quality-of-life changes.
 

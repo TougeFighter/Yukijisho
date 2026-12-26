@@ -1,6 +1,6 @@
 # Yukijisho
 
-<p align="center"><img src="docs/icon.png" alt="Иконка Yukijisho" width="128"></p>
+<p align="center"><img src="docs/icon.png" alt="Иконка Yukijisho" width="320"></p>
 
 **Yukijisho** — независимый общественный форк [Jidoujisho](https://github.com/arianneorpilla/jidoujisho), мобильного приложения для изучения языков методом погружения. Форк добавляет поддержку китайского языка, отдельные профили данных для каждого языка, выбор AI-провайдера, озвучку предложений, исправление чтения в карточках Anki и другие улучшения.
 
