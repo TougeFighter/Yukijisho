@@ -12,7 +12,24 @@ import 'package:yuuna/models.dart';
 
 String? _isarLibraryPath;
 
+String? _isarLibraryRelativePath() {
+  if (Platform.isWindows) {
+    return p.join('windows', 'isar.dll');
+  } else if (Platform.isLinux) {
+    return p.join('linux', 'libisar.so');
+  } else if (Platform.isMacOS) {
+    return p.join('macos', 'libisar.dylib');
+  }
+  return null;
+}
+
 Future<void> _initializeIsarCore() async {
+  final String? relativePath = _isarLibraryRelativePath();
+  if (relativePath == null) {
+    throw UnsupportedError(
+      'Isar search tests are not supported on ${Platform.operatingSystem}.',
+    );
+  }
   String? libraryPath;
   final File configFile = File('.dart_tool/package_config.json');
 
@@ -26,7 +43,7 @@ Future<void> _initializeIsarCore() async {
             ? Uri.parse(rootUri).toFilePath()
             : p.normalize(
                 p.join(Directory.current.path, '.dart_tool', rootUri));
-        String candidate = p.join(root, 'windows', 'isar.dll');
+        String candidate = p.join(root, relativePath);
         if (File(candidate).existsSync()) {
           libraryPath = candidate;
         }
@@ -35,7 +52,7 @@ Future<void> _initializeIsarCore() async {
   }
 
   if (libraryPath == null) {
-    throw StateError('isar.dll was not found in isar_flutter_libs.');
+    throw StateError('$relativePath was not found in isar_flutter_libs.');
   }
   _isarLibraryPath = libraryPath;
   await Isar.initializeIsarCore(libraries: {Abi.current(): libraryPath});
