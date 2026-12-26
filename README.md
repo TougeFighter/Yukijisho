@@ -118,7 +118,7 @@ These are real screenshots from a test phone. They show the home screen only.
 
 - **Package:** `app.jidoujisho.zh.beta` (Yukijisho Beta). It installs next to the original Jidoujisho (`app.arianneorpilla.yuuna`) and next to earlier `app.jidoujisho.zh` builds. Each package keeps its own data.
 - **Android:** 7.0 (API 24) or newer. The release APK is built with the `android-arm64` Flutter target and tested on arm64 phones.
-- **Signing:** beta APKs are signed with the local Android debug key through the `forkDebug` signing config in `yuuna/android/app/build.gradle`, so beta updates install over older beta builds. A build signed with a private release key cannot be installed over a beta build; uninstall the old app first, which deletes its data.
+- **Signing:** local test builds and older beta APKs use the Android debug key (`forkDebug` in `yuuna/android/app/build.gradle`), so they update in place. CI and release APKs are signed with the private release key. A release-signed APK cannot be installed over a debug-signed beta; uninstall the old app first, which deletes its data.
 
 ## Updating
 
@@ -162,6 +162,7 @@ Notes:
   ```
 
   The APK is signed with v1, v2 and v3 signatures using that key. Back up the keystore and passwords: future updates must be signed with the same key. A release-key APK cannot be installed over a debug-signed beta build.
+- In GitHub Actions, the repository secrets `ANDROID_KEYSTORE_BASE64` (base64 of the keystore), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` enable the same release signing; without them (forks, pull requests) CI falls back to the debug key. Pushing a `v*` tag builds the arm64 APK and attaches it to the GitHub release for that tag, creating the release if needed.
 - On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins`. Create the links or enable Developer Mode before Flutter commands.
 - Upstream's generated files are committed. Run `flutter pub run build_runner build --delete-conflicting-outputs` only if you change models or i18n sources.
 - GitHub Actions runs analyze, tests and the arm64 build on every change to `yuuna/**`; see `.github/workflows/main.yml`.

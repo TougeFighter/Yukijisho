@@ -5,7 +5,7 @@ This list describes the current beta fork (`2.10.0-beta.1`, build 209). It is no
 ## Build and compatibility
 
 - **16 KB page-size devices:** the arm64 APK crashes at launch because `libflutter.so` and other native libraries use 4 KB alignment. Fixing this needs a newer Flutter engine and native libraries built with 16 KB alignment.
-- **Signing:** beta builds use the `forkDebug` signing config with `~/.android/debug.keystore`, which is not a private release key. Release signing is opt-in: `yuuna/android/key.properties` (gitignored, kept outside the repository) plus `--android-project-arg=releaseSigning=true`. The private keystore stays local and must be backed up. A release-key APK does not install over a debug-signed beta; uninstall it first, which deletes its data.
+- **Signing:** local builds use the `forkDebug` signing config with `~/.android/debug.keystore` unless `--android-project-arg=releaseSigning=true` is passed. CI builds are signed with the private release key from GitHub Actions secrets; local release signing reads `yuuna/android/key.properties` (gitignored). The keystore and passwords stay outside the repository and must be backed up. A release-key APK does not install over a debug-signed beta; uninstall it first, which deletes its data.
 - **Platforms:** only Android is built and tested in this fork. The `ios/` and `windows/` folders are inherited from upstream.
 - **Input tests:** on the test phone (Xiaomi, Android 16), MIUI blocks `adb shell input`, so several screens could not be checked by simulated input.
 

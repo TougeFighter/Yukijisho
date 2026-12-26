@@ -5,7 +5,6 @@ This roadmap lists possible work on the Yukijisho fork. Items are plans, not pro
 ## Near term
 
 - Test the recent beta features on real phones: profile switching, DeepSeek chat, TTS button, Chinese Anki card creation and display.
-- Sign stable builds with the private release key (release signing is opt-in; beta builds stay debug-signed and update in place).
 - Review `FUNDING.yml` and project metadata before any donation links are added.
 - Keep the README, changelog and known issues list current for each release.
 
