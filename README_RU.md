@@ -177,7 +177,7 @@ flutter test
 
 Yukijisho — свободная программа под GPL-3.0, платных функций в ней нет. Донаты добровольные и помогают развитию проекта:
 
-- **Донаты:** <https://boosty.to/tougefighter>
+- **Донаты:** <https://boosty.to/tougefighter/donate>
 - **Telegram:** [@onetwothrr](https://t.me/onetwothrr) — вопросы, обратная связь и предложения
 
 ## Авторы и оригинальный проект

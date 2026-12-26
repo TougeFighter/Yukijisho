@@ -177,7 +177,7 @@ Notes:
 
 Yukijisho is free software under GPL-3.0 and has no paid features. Donations are optional and help with development:
 
-- **Donations:** <https://boosty.to/tougefighter>
+- **Donations:** <https://boosty.to/tougefighter/donate>
 - **Telegram:** [@onetwothrr](https://t.me/onetwothrr) for questions, feedback and feature suggestions
 
 ## Credits and upstream
