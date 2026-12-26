@@ -43,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "app.jidoujisho.zh"
+        applicationId "app.jidoujisho.zh.beta"
         minSdkVersion 24
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()

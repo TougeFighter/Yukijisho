@@ -303,15 +303,61 @@ class AudioSentenceField extends AudioExportField {
       return buildDisabledPlayer(context);
     }
 
+    Enhancement? ttsEnhancement =
+        appModel.enhancements[this]?[SentenceAudioTtsEnhancement.key];
+    Widget ttsButton = ttsEnhancement == null
+        ? const SizedBox.shrink()
+        : buildTtsButton(
+            context: context,
+            ref: ref,
+            appModel: appModel,
+            creatorModel: creatorModel,
+            enhancement: ttsEnhancement,
+          );
+
     if (!showWidget) {
-      if (orientation == Orientation.landscape) {
-        return const SizedBox(height: 24);
-      } else {
-        return const SizedBox.shrink();
+      if (ttsEnhancement == null) {
+        if (orientation == Orientation.landscape) {
+          return const SizedBox(height: 24);
+        } else {
+          return const SizedBox.shrink();
+        }
       }
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: ttsButton,
+      );
     }
 
-    return buildAudioPlayer();
+    return Row(
+      children: [
+        Expanded(child: buildAudioPlayer()),
+        ttsButton,
+      ],
+    );
+  }
+
+  /// Build the button that generates sentence audio with text-to-speech.
+  Widget buildTtsButton({
+    required BuildContext context,
+    required WidgetRef ref,
+    required AppModel appModel,
+    required CreatorModel creatorModel,
+    required Enhancement enhancement,
+  }) {
+    return TextButton.icon(
+      onPressed: () async {
+        await enhancement.enhanceCreatorParams(
+          context: context,
+          ref: ref,
+          appModel: appModel,
+          creatorModel: creatorModel,
+          cause: EnhancementTriggerCause.manual,
+        );
+      },
+      icon: Icon(enhancement.icon, size: 20),
+      label: Text(enhancement.getLocalisedLabel(appModel)),
+    );
   }
 
   // Executed on close of the creator screen.

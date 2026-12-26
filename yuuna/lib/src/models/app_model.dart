@@ -26,7 +26,6 @@ import 'package:isar/isar.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:path/path.dart' as path;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:remove_emoji/remove_emoji.dart';
 import 'package:restart_app/restart_app.dart';
@@ -141,6 +140,38 @@ class AppModel with ChangeNotifier {
   /// Used for accessing persistent key-value data. See [initialise].
   late final Box _preferences;
 
+  /// Manages the selected theme and its colors.
+  late final AppTheme _appTheme = AppTheme(
+    preferences: _preferences,
+    textTheme: () => textTheme,
+    onChanged: _onThemeChanged,
+  );
+
+  void _onThemeChanged() {
+    _overrideDictionaryColor = null;
+    _overrideDictionaryTheme = null;
+    notifyListeners();
+  }
+
+  /// Manages persisted app settings.
+  late final AppSettings _appSettings = AppSettings(
+    preferences: _preferences,
+    isChineseLanguage: () => targetLanguage is ChineseLanguage,
+    onChanged: notifyListeners,
+  );
+
+  /// Owns the app directories and export file paths.
+  late final AppFiles _files = AppFiles();
+
+  /// Key of the active language profile, based on the target language.
+  String get profileKey => targetLanguage.locale.toLanguageTag();
+
+  /// Profile-specific directory for persisted user data.
+  late Directory _profileDataDirectory;
+
+  /// Profile-specific directory for databases.
+  late Directory _profileSupportDirectory;
+
   /// Used for accessing persistent dictonary history. See [initialise].
   late final Box<int> _dictionaryHistory;
 
@@ -184,58 +215,37 @@ class AppModel with ChangeNotifier {
   final ChangeNotifier databaseCloseNotifier = ChangeNotifier();
 
   /// These directories are prepared at startup in order to reduce redundancy
-  /// in actual runtime.
-  /// Directory where data that may be dumped is stored.
-  Directory get temporaryDirectory => _temporaryDirectory;
-  late final Directory _temporaryDirectory;
+  /// in actual runtime. They are separated per target language profile.
+  Directory get databaseDirectory => _profileSupportDirectory;
 
-  /// Directory where data may be persisted.
-  Directory get appDirectory => _appDirectory;
-  late final Directory _appDirectory;
+  /// Directory where dictionary resource data is persisted for the profile.
+  Directory get dictionaryResourceDirectory =>
+      Directory(path.join(_profileDataDirectory.path, 'dictionaryResources'));
 
-  /// Directory where database data is persisted.
-  Directory get databaseDirectory => _databaseDirectory;
-  late final Directory _databaseDirectory;
+  /// Directory where browser cache data may be persisted for the profile.
+  Directory get browserDirectory =>
+      Directory(path.join(_profileDataDirectory.path, 'browser'));
 
-  /// Directory where database data is persisted.
-  Directory get dictionaryResourceDirectory => _dictionaryResourceDirectory;
-  late final Directory _dictionaryResourceDirectory;
+  /// Directory where media source thumbnails may be persisted for the profile.
+  Directory get thumbnailsDirectory =>
+      Directory(path.join(_profileDataDirectory.path, 'thumbnails'));
 
-  /// Directory where browser cache data may be persisted.
-  Directory get browserDirectory => _browserDirectory;
-  late final Directory _browserDirectory;
+  /// Prepare the directories for the active language profile.
+  void _prepareProfileDirectories() {
+    String key = profileKey;
+    _profileDataDirectory =
+        Directory(path.join(_files.appDirectory.path, 'profiles', key));
+    _profileSupportDirectory =
+        Directory(path.join(_files.databaseDirectory.path, 'profiles', key));
 
-  /// Directory where media source thumbnails may be persisted.
-  Directory get thumbnailsDirectory => _thumbnailsDirectory;
-  late final Directory _thumbnailsDirectory;
-
-  /// Directory where Hive key-value data is stored.
-  Directory get hiveDirectory => _hiveDirectory;
-  late final Directory _hiveDirectory;
-
-  /// Directory where Isar database data is stored.
-  Directory get isarDirectory => _isarDirectory;
-  late final Directory _isarDirectory;
-
-  /// Directory where media for export is stored for communication with
-  /// third-party APIs.
-  Directory get exportDirectory => _exportDirectory;
-  late final Directory _exportDirectory;
-
-  /// Directory where the browser media source saves web archives for offline
-  /// use.
-  Directory get webArchiveDirectory => _webArchiveDirectory;
-  late final Directory _webArchiveDirectory;
-
-  /// Directory where media for export is stored for communication with
-  /// third-party APIs. Fallback for failure.
-  Directory get alternateExportDirectory => _alternateExportDirectory;
-  late final Directory _alternateExportDirectory;
-
-  /// Directory used as a working directory for dictionary imports.
-  Directory get dictionaryImportWorkingDirectory =>
-      _dictionaryImportWorkingDirectory;
-  late final Directory _dictionaryImportWorkingDirectory;
+    _profileDataDirectory.createSync(recursive: true);
+    _profileSupportDirectory.createSync(recursive: true);
+    dictionaryResourceDirectory.createSync(recursive: true);
+    browserDirectory.createSync(recursive: true);
+    thumbnailsDirectory.createSync(recursive: true);
+    Directory(path.join(_profileDataDirectory.path, 'webArchive'))
+        .createSync(recursive: true);
+  }
 
   /// Used to fetch a language by its locale tag with constant time performance.
   /// Initialised with [populateLanguages] at startup.
@@ -289,7 +299,8 @@ class AppModel with ChangeNotifier {
 
   /// Maximum number of headwords in a returned dictionary result for
   /// performance purposes.
-  final int defaultMaximumDictionaryTermsInResult = 10;
+  int get defaultMaximumDictionaryTermsInResult =>
+      _appSettings.defaultMaximumDictionaryTermsInResult;
 
   /// Used as the history key used for the Stash.
   final String stashKey = 'stash';
@@ -439,168 +450,10 @@ class AppModel with ChangeNotifier {
       );
 
   /// Shows when the current mode is a light theme.
-  ThemeData get theme => ThemeData(
-        scaffoldBackgroundColor: Colors.white,
-        unselectedWidgetColor: Colors.black54,
-        textTheme: textTheme,
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          centerTitle: false,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red
-                : Colors.white;
-          }),
-          trackColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red.withOpacity(0.5)
-                : Colors.grey;
-          }),
-        ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: textTheme.labelSmall,
-          unselectedLabelStyle: textTheme.labelSmall,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          backgroundColor: Colors.white,
-        ),
-        popupMenuTheme: const PopupMenuThemeData(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(),
-        ),
-        dialogTheme: const DialogTheme(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(),
-        ),
-        cardColor: Colors.white,
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.black,
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          dense: true,
-          selectedTileColor: Colors.grey.shade300,
-          selectedColor: Colors.black,
-          horizontalTitleGap: 0,
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Colors.black54,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.red),
-          ),
-        ),
-        scrollbarTheme: ScrollbarThemeData(
-          thickness: MaterialStateProperty.all(3),
-          thumbVisibility: MaterialStateProperty.all(true),
-        ),
-        sliderTheme: const SliderThemeData(
-          thumbColor: Colors.red,
-          activeTrackColor: Colors.red,
-          inactiveTrackColor: Colors.grey,
-          trackShape: RectangularSliderTrackShape(),
-          trackHeight: 2,
-          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-        ),
-        colorScheme: ColorScheme.fromSwatch()
-            .copyWith(
-              primary: Colors.red,
-              secondary: Colors.red,
-              brightness: Brightness.light,
-            )
-            .copyWith(background: Colors.white),
-      );
+  ThemeData get theme => _appTheme.lightTheme;
 
   /// Shows when the current mode is a dark theme.
-  ThemeData get darkTheme => ThemeData(
-        scaffoldBackgroundColor: Colors.black,
-        textTheme: textTheme,
-        switchTheme: SwitchThemeData(
-          thumbColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red
-                : Colors.grey;
-          }),
-          trackColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red.withOpacity(0.5)
-                : Colors.grey;
-          }),
-        ),
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          centerTitle: false,
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-        ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: textTheme.labelSmall,
-          unselectedLabelStyle: textTheme.labelSmall,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          backgroundColor: Colors.black,
-        ),
-        popupMenuTheme: const PopupMenuThemeData(
-          color: Color.fromARGB(255, 30, 30, 30),
-          shape: RoundedRectangleBorder(),
-        ),
-        dialogTheme: const DialogTheme(
-          backgroundColor: Color.fromARGB(255, 30, 30, 30),
-          shape: RoundedRectangleBorder(),
-        ),
-        cardColor: const Color.fromARGB(255, 30, 30, 30),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.white,
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          dense: true,
-          selectedTileColor: Colors.grey.shade600,
-          selectedColor: Colors.white,
-          horizontalTitleGap: 0,
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Colors.white70,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.red),
-          ),
-        ),
-        scrollbarTheme: ScrollbarThemeData(
-          thumbVisibility: MaterialStateProperty.all(true),
-        ),
-        sliderTheme: const SliderThemeData(
-          thumbColor: Colors.red,
-          activeTrackColor: Colors.red,
-          inactiveTrackColor: Colors.grey,
-          trackShape: RectangularSliderTrackShape(),
-          trackHeight: 2,
-          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-        ),
-        colorScheme: ColorScheme.fromSwatch()
-            .copyWith(
-              primary: Colors.red,
-              secondary: Colors.red,
-              brightness: Brightness.dark,
-            )
-            .copyWith(background: Colors.black),
-      );
+  ThemeData get darkTheme => _appTheme.darkTheme;
 
   /// Get the sentence to be used by the [SentenceField] upon card creation.
   JidoujishoTextSelection getCurrentSentence() {
@@ -859,6 +712,7 @@ class AppModel with ChangeNotifier {
       ],
       AudioSentenceField.instance: [
         ClearFieldEnhancement(field: AudioSentenceField.instance),
+        SentenceAudioTtsEnhancement(),
         PickAudioEnhancement(field: AudioSentenceField.instance),
         AudioRecorderEnhancement(field: AudioSentenceField.instance),
       ],
@@ -1045,7 +899,7 @@ class AppModel with ChangeNotifier {
 
   /// Populate list of bookmarks included with the app by default.
   void populateBookmarks() {
-    if (populateBookmarksFlag) {
+    if (_appSettings.populateBookmarksFlag) {
       return;
     }
 
@@ -1067,57 +921,7 @@ class AppModel with ChangeNotifier {
       _database.browserBookmarks.putAllSync(defaultBookmarks);
     });
 
-    setPopulateBookmarksFlag();
-  }
-
-  /// Return the app external directory found in the public DCIM directory.
-  /// This path also initialises the folder if it does not exist, and includes
-  /// a .nomedia file within the folder.
-  Future<Directory> prepareJidoujishoDirectory() async {
-    String publicDirectory =
-        await ExternalPath.getExternalStoragePublicDirectory(
-            ExternalPath.DIRECTORY_DCIM);
-    try {
-      String directoryPath = path.join(publicDirectory, 'jidoujisho');
-      String noMediaFilePath =
-          path.join(publicDirectory, 'jidoujisho', '.nomedia');
-
-      Directory jidoujishoDirectory = Directory(directoryPath);
-      File noMediaFile = File(noMediaFilePath);
-
-      if (!jidoujishoDirectory.existsSync()) {
-        jidoujishoDirectory.createSync(recursive: true);
-      }
-      if (!noMediaFile.existsSync()) {
-        noMediaFile.createSync();
-      }
-
-      return jidoujishoDirectory;
-    } catch (e) {
-      debugPrint('Failed to create directory in DCIM.');
-      return prepareFallbackJidoujishoDirectory();
-    }
-  }
-
-  /// Return the app external directory found in the internal app directory.
-  /// This path also initialises the folder if it does not exist, and includes
-  /// a .nomedia file within the folder.
-  Future<Directory> prepareFallbackJidoujishoDirectory() async {
-    String directoryPath = path.join(appDirectory.path, 'jidoujishoExport');
-    String noMediaFilePath =
-        path.join(appDirectory.path, 'jidoujishoExport', '.nomedia');
-
-    Directory jidoujishoDirectory = Directory(directoryPath);
-    File noMediaFile = File(noMediaFilePath);
-
-    if (!jidoujishoDirectory.existsSync()) {
-      jidoujishoDirectory.createSync(recursive: true);
-    }
-    if (!noMediaFile.existsSync()) {
-      noMediaFile.createSync();
-    }
-
-    return jidoujishoDirectory;
+    _appSettings.setPopulateBookmarksFlag();
   }
 
   /// Preloads the app icon so that there is no pop-in.
@@ -1161,35 +965,13 @@ class AppModel with ChangeNotifier {
     /// Initialise persistent key-value store.
     await Hive.initFlutter();
     _preferences = await Hive.openBox('appModel');
-    _dictionaryHistory = await Hive.openBox('dictionaryHistory');
 
     /// Perform startup activities unnecessary to further initialisation here.
     await requestExternalStoragePermissions();
     await requestAnkidroidPermissions();
 
     /// These directories will commonly be accessed.
-    _temporaryDirectory = await getTemporaryDirectory();
-    _appDirectory = await getApplicationDocumentsDirectory();
-    _databaseDirectory = await getApplicationSupportDirectory();
-    _browserDirectory = Directory(path.join(appDirectory.path, 'browser'));
-    _thumbnailsDirectory =
-        Directory(path.join(appDirectory.path, 'thumbnails'));
-    _hiveDirectory = Directory(path.join(appDirectory.path, 'hive'));
-
-    _dictionaryResourceDirectory =
-        Directory(path.join(appDirectory.path, 'dictionaryResources'));
-
-    _dictionaryImportWorkingDirectory = Directory(
-        path.join(appDirectory.path, 'dictionaryImportWorkingDirectory'));
-    _exportDirectory = await prepareJidoujishoDirectory();
-    _alternateExportDirectory = await prepareFallbackJidoujishoDirectory();
-    _webArchiveDirectory =
-        Directory(path.join(appDirectory.path, 'webArchive'));
-
-    thumbnailsDirectory.createSync();
-    hiveDirectory.createSync();
-    dictionaryImportWorkingDirectory.createSync();
-    dictionaryResourceDirectory.createSync();
+    await _files.initialise();
 
     /// Inject open source licenses for non-Flutter dependencies that are
     /// included as assets.
@@ -1198,6 +980,10 @@ class AppModel with ChangeNotifier {
     /// Populate entities with key-value maps for constant time performance.
     /// This is not the initialisation step, which occurs below.
     populateLanguages();
+    _prepareProfileDirectories();
+    _dictionaryHistory =
+        await Hive.openBox('dictionaryHistory_$profileKey');
+    MediaSource.profileKey = profileKey;
     populateLocales();
     populateMediaTypes();
     populateMediaSources();
@@ -1234,7 +1020,7 @@ class AppModel with ChangeNotifier {
     /// Initialise persistent database.
     _database = await Isar.open(
       globalSchemas,
-      directory: _databaseDirectory.path,
+      directory: databaseDirectory.path,
       maxSizeMiB: 8192,
     );
 
@@ -1259,20 +1045,38 @@ class AppModel with ChangeNotifier {
     });
   }
 
-  /// Get whether or not the current theme is dark mode.
-  bool get isDarkMode {
-    bool isDarkMode = _preferences.get('is_dark_mode',
-        defaultValue:
-            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-                Brightness.dark);
-    return isDarkMode;
-  }
+  /// The key of the light theme.
+  static const String themeLight = AppTheme.themeLight;
 
-  /// Toggle between light and dark mode.
-  void toggleDarkMode() async {
-    await _preferences.put('is_dark_mode', !isDarkMode);
-    Restart.restartApp();
-  }
+  /// The key of the dark theme.
+  static const String themeDark = AppTheme.themeDark;
+
+  /// The key of the winter dark blue theme.
+  static const String themeWinter = AppTheme.themeWinter;
+
+  /// The currently selected theme key.
+  String get themeKey => _appTheme.themeKey;
+
+  /// Get whether or not the current theme is dark mode.
+  bool get isDarkMode => _appTheme.isDarkMode;
+
+  /// The background color used for surfaces such as search bars.
+  Color get themeSurfaceColor => _appTheme.themeSurfaceColor;
+
+  /// The background color used for app-level backdrops.
+  Color get themeBackdropColor => _appTheme.themeBackdropColor;
+
+  /// The accent color used for active and highlighted controls.
+  Color get themeAccentColor => _appTheme.themeAccentColor;
+
+  /// The deep accent color used for labels such as dictionary names.
+  Color get themeTagColor => _appTheme.themeTagColor;
+
+  /// The background color used for cards and list items.
+  Color get themeCardColor => _appTheme.themeCardColor;
+
+  /// Set the active theme and notify listeners to apply it.
+  Future<void> setTheme(String key) => _appTheme.setTheme(key);
 
   /// Get the target language from persisted preferences.
   Language get targetLanguage {
@@ -1345,14 +1149,21 @@ class AppModel with ChangeNotifier {
     return mappingName;
   }
 
-  /// Persist a new target language in preferences.
+  /// Persist a new target language in preferences and restart into its profile.
   Future<void> setTargetLanguage(Language language) async {
     String localeTag = language.locale.toLanguageTag();
+    if (localeTag == targetLanguage.locale.toLanguageTag()) {
+      return;
+    }
+
     await _preferences.put('target_language', localeTag);
+    await _preferences.flush();
 
-    language.initialise();
+    if (_database.isOpen) {
+      await _database.close();
+    }
 
-    notifyListeners();
+    await Restart.restartApp();
   }
 
   /// Persist a new app locale in preferences.
@@ -1398,15 +1209,13 @@ class AppModel with ChangeNotifier {
     return ChineseFonts.effectiveChineseFontFamily(this) ?? 'Roboto';
   }
 
-  /// Get the current home tab index. The order of the tab indexes are based on
+  /// Get the current home tab index. The order of the tab indexes is based on
   /// the ordering in [mediaTypes].
-  int get currentHomeTabIndex =>
-      _preferences.get('current_home_tab_index', defaultValue: 0);
+  int get currentHomeTabIndex => _appSettings.currentHomeTabIndex;
 
   /// Persist the new tab after switching home tabs.
-  Future<void> setCurrentHomeTabIndex(int index) async {
-    await _preferences.put('current_home_tab_index', index);
-  }
+  Future<void> setCurrentHomeTabIndex(int index) =>
+      _appSettings.setCurrentHomeTabIndex(index);
 
   /// Show the dictionary menu. This should be callable from many parts of the
   /// app, so it is appropriately handled by the model.
@@ -1517,7 +1326,7 @@ class AppModel with ChangeNotifier {
       PrepareDirectoryParams prepareDirectoryParams = PrepareDirectoryParams(
         file: file,
         charset: charset,
-        directoryPath: _databaseDirectory.path,
+        directoryPath: databaseDirectory.path,
         resourceDirectory: resourceDirectory,
         dictionaryFormat: dictionaryFormat,
         sendPort: receivePort.sendPort,
@@ -1551,7 +1360,7 @@ class AppModel with ChangeNotifier {
       PrepareDictionaryParams prepareDictionaryParams = PrepareDictionaryParams(
         dictionary: dictionary,
         resourceDirectory: resourceDirectory,
-        directoryPath: _databaseDirectory.path,
+        directoryPath: databaseDirectory.path,
         dictionaryFormat: dictionaryFormat,
         sendPort: receivePort.sendPort,
         alertSendPort: alertReceivePort.sendPort,
@@ -1614,7 +1423,7 @@ class AppModel with ChangeNotifier {
 
     ReceivePort receivePort = ReceivePort();
     DeleteDictionaryParams params = DeleteDictionaryParams(
-      directoryPath: _databaseDirectory.path,
+      directoryPath: databaseDirectory.path,
       sendPort: receivePort.sendPort,
     );
 
@@ -1637,7 +1446,7 @@ class AppModel with ChangeNotifier {
     ReceivePort receivePort = ReceivePort();
     DeleteDictionaryParams params = DeleteDictionaryParams(
       dictionaryId: dictionary.id,
-      directoryPath: _databaseDirectory.path,
+      directoryPath: databaseDirectory.path,
       sendPort: receivePort.sendPort,
     );
 
@@ -1754,7 +1563,7 @@ class AppModel with ChangeNotifier {
 
     DictionarySearchParams params = DictionarySearchParams(
       searchTerm: searchTerm,
-      directoryPath: _databaseDirectory.path,
+      directoryPath: databaseDirectory.path,
       maximumDictionarySearchResults: maximumDictionarySearchResults,
       maximumDictionaryTermsInResult: overrideMaximumTerms ?? maximumTerms,
       searchWithWildcards: searchWithWildcards,
@@ -1958,46 +1767,27 @@ class AppModel with ChangeNotifier {
   }
 
   /// Get the file to be written to for image export.
-  File getImageExportFile({bool fallback = false}) {
-    String imagePath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'exportImage.jpg');
-    return File(imagePath);
-  }
+  File getImageExportFile({bool fallback = false}) =>
+      _files.getImageExportFile(fallback: fallback);
 
   /// Get the placeholder file to compress for image export.
-  File getImageCompressedFile({bool fallback = false}) {
-    String imagePath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'compressedImage.jpg');
-    return File(imagePath);
-  }
+  File getImageCompressedFile({bool fallback = false}) =>
+      _files.getImageCompressedFile(fallback: fallback);
 
   /// Get the file to be written to for audio export.
-  File getAudioExportFile({bool fallback = false}) {
-    String audioPath = path.join(
-        (fallback ? alternateExportDirectory : exportDirectory).path,
-        'exportAudio.mp3');
-    return File(audioPath);
-  }
+  File getAudioExportFile({bool fallback = false}) =>
+      _files.getAudioExportFile(fallback: fallback);
 
   /// Get the file to be written to for image export.
-  File getPreviewImageFile(Directory directory, int index) {
-    String imagePath = path.join(directory.path, 'previewImage$index.jpg');
-    return File(imagePath);
-  }
+  File getPreviewImageFile(Directory directory, int index) =>
+      _files.getPreviewImageFile(directory, index);
 
   /// Get the file to be written to for audio export.
-  File getAudioPreviewFile(Directory directory) {
-    String audioPath = path.join(directory.path, 'previewAudio.mp3');
-    return File(audioPath);
-  }
+  File getAudioPreviewFile(Directory directory) =>
+      _files.getAudioPreviewFile(directory);
 
   /// Get the file to be written to for thumbnail export.
-  File getThumbnailFile() {
-    String imagePath = path.join(exportDirectory.path, 'thumbnail.jpg');
-    return File(imagePath);
-  }
+  File getThumbnailFile() => _files.getThumbnailFile();
 
   /// Get a list of decks from the Anki background service that can be used
   /// for export.
@@ -2100,7 +1890,7 @@ class AppModel with ChangeNotifier {
 
       String timestamp =
           intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
-      String preferredName = 'jidoujisho-$timestamp';
+      String preferredName = 'jidoujisho-$timestamp-${field.uniqueKey}';
 
       String? imageFileName;
       if (exportFile.existsSync()) {
@@ -2121,7 +1911,7 @@ class AppModel with ChangeNotifier {
 
       String timestamp =
           intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
-      String preferredName = 'jidoujisho-$timestamp';
+      String preferredName = 'jidoujisho-$timestamp-${field.uniqueKey}';
 
       String? audioFileName;
       if (exportFile.existsSync()) {
@@ -3042,7 +2832,7 @@ class AppModel with ChangeNotifier {
     ReceivePort receivePort = ReceivePort();
     UpdateDictionaryHistoryParams params = UpdateDictionaryHistoryParams(
       resultId: result.id!,
-      directoryPath: _databaseDirectory.path,
+      directoryPath: databaseDirectory.path,
       newPosition: newIndex,
       maximumDictionaryHistoryItems: maximumDictionaryHistoryItems,
       sendPort: receivePort.sendPort,
@@ -3464,99 +3254,59 @@ class AppModel with ChangeNotifier {
 
   /// Whether or not searching in the app is performed without hitting the
   /// submit button.
-  bool get autoSearchEnabled {
-    return _preferences.get('auto_search', defaultValue: true);
-  }
+  bool get autoSearchEnabled => _appSettings.autoSearchEnabled;
 
   /// Toggle auto search option.
-  void toggleAutoSearchEnabled() async {
-    await _preferences.put('auto_search', !autoSearchEnabled);
-  }
+  void toggleAutoSearchEnabled() => _appSettings.toggleAutoSearchEnabled();
 
   /// Search debounce delay in milliseconds by default.
-  final int defaultSearchDebounceDelay = 100;
+  int get defaultSearchDebounceDelay => _appSettings.defaultSearchDebounceDelay;
 
   /// The search debounce delay in milliseconds for searching in the app..
-  int get searchDebounceDelay {
-    return _preferences.get('auto_search_debounce_delay',
-        defaultValue: defaultSearchDebounceDelay);
-  }
+  int get searchDebounceDelay => _appSettings.searchDebounceDelay;
 
   /// Sets the debounce delay in milliseconds for searching in the app..
-  void setSearchDebounceDelay(int debounceDelay) async {
-    await _preferences.put('auto_search_debounce_delay', debounceDelay);
-  }
-
-  /// Default Chinese text size.
-  final double defaultChineseTextSize = 18;
+  void setSearchDebounceDelay(int debounceDelay) =>
+      _appSettings.setSearchDebounceDelay(debounceDelay);
 
   /// Default dictionary font size for meanings.
-  final double defaultDictionaryFontSize = 16;
+  double get defaultDictionaryFontSize => _appSettings.defaultDictionaryFontSize;
 
   /// The search debounce delay in milliseconds for searching in the app..
-  double get dictionaryFontSize {
-    if (targetLanguage is ChineseLanguage) {
-      return chineseTextSize;
-    }
-    return _preferences.get('dictionary_entry_font_size',
-        defaultValue: defaultDictionaryFontSize);
-  }
+  double get dictionaryFontSize => _appSettings.dictionaryFontSize;
 
   /// Sets the debounce delay in milliseconds for searching in the app..
-  void setDictionaryFontSize(double fontSize) async {
-    if (targetLanguage is ChineseLanguage) {
-      await setChineseTextSize(fontSize);
-      return;
-    }
-    await _preferences.put('dictionary_entry_font_size', fontSize);
-  }
+  void setDictionaryFontSize(double fontSize) =>
+      _appSettings.setDictionaryFontSize(fontSize);
 
   /// The selected Chinese script mode: auto, simplified, or traditional.
-  String get chineseScript {
-    return _preferences.get('chinese_script', defaultValue: 'auto');
-  }
+  String get chineseScript => _appSettings.chineseScript;
 
   /// Persist the Chinese script mode.
-  Future<void> setChineseScript(String script) async {
-    await _preferences.put('chinese_script', script);
-    notifyListeners();
-  }
+  Future<void> setChineseScript(String script) =>
+      _appSettings.setChineseScript(script);
 
   /// The selected Chinese font setting: auto, NotoSansSC, NotoSansTC, or
   /// system.
-  String get chineseFontFamilySetting {
-    return _preferences.get('chinese_font_family', defaultValue: 'auto');
-  }
+  String get chineseFontFamilySetting => _appSettings.chineseFontFamilySetting;
 
   /// Persist the Chinese font setting.
-  Future<void> setChineseFontFamily(String fontFamily) async {
-    await _preferences.put('chinese_font_family', fontFamily);
-    notifyListeners();
-  }
+  Future<void> setChineseFontFamily(String fontFamily) =>
+      _appSettings.setChineseFontFamily(fontFamily);
 
   /// The target Chinese text size.
-  double get chineseTextSize {
-    final double value = (_preferences
-            .get('chinese_text_size', defaultValue: defaultChineseTextSize) as num)
-        .toDouble();
-    return value.clamp(12, 32).toDouble();
-  }
+  double get chineseTextSize => _appSettings.chineseTextSize;
 
   /// Persist the target Chinese text size.
-  Future<void> setChineseTextSize(double size) async {
-    await _preferences.put('chinese_text_size', size.clamp(12, 32).toDouble());
-    notifyListeners();
-  }
+  Future<void> setChineseTextSize(double size) =>
+      _appSettings.setChineseTextSize(size);
 
   /// The search debounce delay in milliseconds for searching in the app..
-  bool get closeCreatorOnExport {
-    return _preferences.get('close_on_export', defaultValue: false);
-  }
+  bool get closeCreatorOnExport => _appSettings.closeCreatorOnExport;
 
   /// Sets the debounce delay in milliseconds for searching in the app..
-  void toggleCloseCreatorOnExport() async {
-    await _preferences.put('close_on_export', !closeCreatorOnExport);
-  }
+  void toggleCloseCreatorOnExport() =>
+      _appSettings.toggleCloseCreatorOnExport();
 
   /// Default value of [doubleTapSeekDuration].
   final int defaultDoubleTapSeekDuration = 5000;
@@ -3576,26 +3326,17 @@ class AppModel with ChangeNotifier {
 
   /// Whether or not it is the app's first time setup to show the languages
   /// dialog.
-  bool get isFirstTimeSetup {
-    return _preferences.get('first_time_setup', defaultValue: true);
-  }
+  bool get isFirstTimeSetup => _appSettings.isFirstTimeSetup;
 
   /// Sets the first time setup flag so the first time message does not show
   /// again.
-  void setFirstTimeSetupFlag() async {
-    await _preferences.put('first_time_setup', false);
-  }
+  void setFirstTimeSetupFlag() => _appSettings.setFirstTimeSetupFlag();
 
   /// The maximum dictionary terms in a result.
-  int get maximumTerms {
-    return _preferences.get('maximum_terms',
-        defaultValue: defaultMaximumDictionaryTermsInResult);
-  }
+  int get maximumTerms => _appSettings.maximumTerms;
 
   /// Sets the maximum dictionary terms in a result.
-  void setMaximumTerms(int value) async {
-    await _preferences.put('maximum_terms', value);
-  }
+  void setMaximumTerms(int value) => _appSettings.setMaximumTerms(value);
 
   /// Adds a [DictionarySearchResult] to dictionary history.
   void addToDictionaryHistory({required DictionarySearchResult result}) async {
@@ -3652,10 +3393,19 @@ class AppModel with ChangeNotifier {
   /// shutdown.
   bool get isDatabaseOpen => _database.isOpen;
 
+  /// Prevents more than one shutdown sequence from running at the same time.
+  bool _isShuttingDown = false;
+
   /// Safely shutdown and stop database operations.
   void shutdown() async {
+    if (_isShuttingDown) {
+      return;
+    }
+    _isShuttingDown = true;
     databaseCloseNotifier.notifyListeners();
-    await _database.close();
+    if (_database.isOpen) {
+      await _database.close();
+    }
     FlutterExitApp.exitApp();
   }
 
@@ -3704,14 +3454,10 @@ class AppModel with ChangeNotifier {
   }
 
   /// Get the saved value that the user has set for the [TagsField].
-  String get savedTags {
-    return _preferences.get('saved_tags', defaultValue: '');
-  }
+  String get savedTags => _appSettings.savedTags;
 
   /// Set the saved value that the user has set for the [TagsField].
-  void setSavedTags(String value) async {
-    await _preferences.put('saved_tags', value);
-  }
+  void setSavedTags(String value) => _appSettings.setSavedTags(value);
 
   /// Get the list of model names that will be checked for duplicates.
   List<String> get duplicateCheckModels {
@@ -3725,13 +3471,4 @@ class AppModel with ChangeNotifier {
     await _preferences.put('duplicate_check_models', value);
   }
 
-  /// Get whether or not bookmarks have been populated.
-  bool get populateBookmarksFlag {
-    return _preferences.get('populate_bookmarks', defaultValue: false);
-  }
-
-  /// Sets the populate bookmarks flag so bookmarks don't get added again.
-  void setPopulateBookmarksFlag() async {
-    await _preferences.put('populate_bookmarks', true);
-  }
 }

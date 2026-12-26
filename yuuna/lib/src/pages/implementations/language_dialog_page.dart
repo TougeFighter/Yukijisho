@@ -21,6 +21,49 @@ class LanguageDialogPage extends BasePage {
 }
 
 class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
+  int _languageDropdownGeneration = 0;
+
+  Future<void> _onTargetLanguageChanged(Language language) async {
+    if (language.locale.toLanguageTag() ==
+        appModel.targetLanguage.locale.toLanguageTag()) {
+      return;
+    }
+
+    bool confirmed = widget.isFirstTimeSetup;
+    if (!confirmed) {
+      confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(t.language_profile_switch_title),
+              content: Text(
+                '${t.language_profile_switch_description}\n\n'
+                '${language.languageName}',
+              ),
+              actions: [
+                TextButton(
+                  child: Text(t.dialog_cancel),
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                ),
+                TextButton(
+                  child: Text(t.language_profile_switch_confirm),
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+
+    if (!confirmed) {
+      _languageDropdownGeneration++;
+      setState(() {});
+      return;
+    }
+
+    appModel.clearDictionaryResultsCache();
+    await appModel.setTargetLanguage(language);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -177,6 +220,56 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
                   textAlign: TextAlign.justify,
                 ),
               if (widget.isFirstTimeSetup) const Space.semiBig(),
+              Container(
+                width: double.infinity,
+                padding: Spacing.of(context).insets.all.normal,
+                decoration: BoxDecoration(
+                  color: theme.cardColor,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: theme.dividerColor),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.account_circle_outlined,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            t.language_profile,
+                            style: TextStyle(
+                              fontSize: textTheme.bodySmall?.fontSize,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          appModel.targetLanguage.languageName,
+                          style: TextStyle(
+                            fontSize: textTheme.bodySmall?.fontSize,
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Space.small(),
+                    Text(
+                      t.language_profile_description,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: theme.unselectedWidgetColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Space.semiBig(),
               Padding(
                 padding: Spacing.of(context).insets.onlyLeft.small,
                 child: Text(
@@ -188,13 +281,14 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
                 ),
               ),
               JidoujishoDropdown<Language>(
+                key: ValueKey(
+                  'target_language_${appModel.targetLanguage.locale.toLanguageTag()}_$_languageDropdownGeneration',
+                ),
                 options: appModel.languages.values.toList(),
                 initialOption: appModel.targetLanguage,
                 generateLabel: (language) => language.languageName,
                 onChanged: (language) {
-                  appModel.setTargetLanguage(language!);
-                  appModel.clearDictionaryResultsCache();
-                  setState(() {});
+                  _onTargetLanguageChanged(language!);
                 },
               ),
               const Space.small(),

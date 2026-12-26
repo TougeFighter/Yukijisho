@@ -137,11 +137,12 @@ class _DictionaryEntryTagsWrap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    AppModel appModel = ref.watch(appProvider);
     Dictionary dictionary = entry.dictionary.value!;
     List<Widget> children = [
       JidoujishoTag(
         text: dictionary.name,
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: appModel.themeTagColor,
       ),
       ...entry.tags.map((tag) {
         return JidoujishoTag(

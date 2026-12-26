@@ -9,6 +9,7 @@ import 'package:subtitle/subtitle.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'package:yuuna/language.dart';
 import 'package:yuuna/media.dart';
+
 import 'package:yuuna/models.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
@@ -192,7 +193,7 @@ class PlayerYoutubeSource extends PlayerMediaSource {
           return JidoujishoIconButton(
             size: Theme.of(context).textTheme.titleLarge?.fontSize,
             tooltip: t.caption_filter,
-            enabledColor: value ? Colors.red : null,
+            enabledColor: value ? Theme.of(context).colorScheme.primary : null,
             icon: Icons.closed_caption,
             onTap: () {
               toggleCaptionFilter();
@@ -315,29 +316,28 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     String videoId = VideoId(item.mediaIdentifier).value;
     bool subtitlesCached = getSubtitleItems(videoId) != null &&
         getSubtitleMetadata(videoId) != null;
-    bool streamCached = _streamManifestCache[videoId] != null;
 
-    if (!subtitlesCached || !streamCached) {
-      ComputeManifestParams params = ComputeManifestParams(
+    // Stream URLs expire and can stop working when the network changes, so
+    // always fetch a fresh stream manifest before playback.
+    ComputeManifestParams params = ComputeManifestParams(
+      videoId: videoId,
+      subtitlesCached: subtitlesCached,
+      closedCaptionsManifest: _closedCaptionManifestCache[videoId],
+    );
+    VideoManifest videoManifest = await compute(computeManifests, params);
+    _streamManifestCache[videoId] = videoManifest.streamManifest;
+    _closedCaptionManifestCache[videoId] ??=
+        videoManifest.closedCaptionManifest;
+
+    if (!subtitlesCached) {
+      setSubtitleMetadata(
         videoId: videoId,
-        subtitlesCached: subtitlesCached,
-        closedCaptionsManifest: _closedCaptionManifestCache[videoId],
+        metadata: videoManifest.subtitlesByLanguageCache.keys.toList(),
       );
-      VideoManifest videoManifest = await compute(computeManifests, params);
-      _streamManifestCache[videoId] = videoManifest.streamManifest;
-      _closedCaptionManifestCache[videoId] ??=
-          videoManifest.closedCaptionManifest;
-
-      if (!subtitlesCached) {
-        setSubtitleMetadata(
-          videoId: videoId,
-          metadata: videoManifest.subtitlesByLanguageCache.keys.toList(),
-        );
-        setSubtitleItems(
-          videoId: videoId,
-          subtitles: videoManifest.subtitlesByLanguageCache.values.toList(),
-        );
-      }
+      setSubtitleItems(
+        videoId: videoId,
+        subtitles: videoManifest.subtitlesByLanguageCache.values.toList(),
+      );
     }
   }
 
@@ -530,16 +530,28 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     required VideoQuality quality,
   }) {
     List<VideoStreamInfo> muxed = manifest.muxed
-        .where((e) => e.videoCodec.contains('avc1'))
         .where((e) => e.videoQuality == quality)
         .toList();
     if (muxed.isNotEmpty) {
-      return muxed.withHighestBitrate().url.toString();
+      // Muxed streams work in VLC without a separate audio input. Prefer
+      // H.264, but do not fail when YouTube does not offer avc1.
+      List<VideoStreamInfo> avcMuxed =
+          muxed.where((e) => e.videoCodec.contains('avc1')).toList();
+      return (avcMuxed.isNotEmpty ? avcMuxed : muxed)
+          .withHighestBitrate()
+          .url
+          .toString();
     }
 
-    return manifest.videoOnly
-        .where((e) => e.videoCodec.contains('avc1'))
+    List<VideoStreamInfo> videoOnly = manifest.videoOnly
         .where((e) => e.videoQuality == quality)
+        .toList();
+    if (videoOnly.isEmpty) {
+      videoOnly = manifest.videoOnly.toList();
+    }
+    List<VideoStreamInfo> avcVideoOnly =
+        videoOnly.where((e) => e.videoCodec.contains('avc1')).toList();
+    return (avcVideoOnly.isNotEmpty ? avcVideoOnly : videoOnly)
         .withHighestBitrate()
         .url
         .toString();
@@ -593,11 +605,9 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     StreamManifest manifest,
   ) {
     List<VideoQuality> muxed = manifest.muxed
-        .where((e) => e.videoCodec.contains('avc1'))
         .map((e) => e.videoQuality)
         .toList();
     List<VideoQuality> videoOnly = manifest.videoOnly
-        .where((e) => e.videoCodec.contains('avc1'))
         .map((e) => e.videoQuality)
         .toList();
 
@@ -972,28 +982,171 @@ class ComputeManifestParams {
   final bool subtitlesCached;
 }
 
+/// visionOS client. Unlike the Android and iOS clients, YouTube does not
+/// limit its stream URLs (or require a PO token for them), so it is tried
+/// first. The visitor data is added automatically when requesting the player.
+const YoutubeApiClient youtubeVisionOsClient = YoutubeApiClient(
+  {
+    'context': {
+      'client': {
+        'clientName': 'VISIONOS',
+        'clientVersion': '1.04',
+        'clientScreen': 'WATCH',
+        'platform': 'MOBILE',
+        'deviceMake': 'Apple',
+        'deviceModel': 'RealityDevice17,1',
+        'osName': 'visionOS',
+        'osVersion': '26.6.0.23O770',
+        'userAgent':
+            'com.google.visionos.youtube/1.04(RealityDevice17,1; U; CPU visionOS 26_6_0 like Mac OS X; US)',
+        'hl': 'en',
+        'gl': 'US',
+        'utcOffsetMinutes': 0,
+      },
+      'request': {'internalExperimentFlags': [], 'useSsl': true},
+      'user': {'lockedSafetyMode': false},
+    },
+    'contentCheckOk': true,
+    'racyCheckOk': true,
+  },
+  'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+);
+
+/// Android client with no Android SDK version field. YouTube does not require
+/// a PO token for it, so it works more often than the older clients.
+const YoutubeApiClient youtubeAndroidSdklessClient = YoutubeApiClient(
+  {
+    'context': {
+      'client': {
+        'clientName': 'ANDROID',
+        'clientVersion': '20.10.38',
+        'userAgent':
+            'com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip',
+        'hl': 'en',
+        'timeZone': 'UTC',
+        'utcOffsetMinutes': 0,
+        'osName': 'Android',
+        'osVersion': '11',
+      },
+    },
+  },
+  'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+);
+
+/// Updated TV client. Useful when the other clients are restricted.
+const YoutubeApiClient youtubeTvClient = YoutubeApiClient(
+  {
+    'context': {
+      'client': {
+        'deviceMake': '',
+        'deviceModel': '',
+        'userAgent':
+            'Mozilla/5.0 (ChromiumStylePlatform) Cobalt/Version,gzip(gfe)',
+        'clientName': 'TVHTML5',
+        'clientVersion': '7.20251105.10.00',
+        'hl': 'en',
+        'timeZone': 'UTC',
+        'gl': 'US',
+        'utcOffsetMinutes': 0,
+        'originalUrl': 'https://www.youtube.com/tv',
+        'theme': 'CLASSIC',
+        'platform': 'DESKTOP',
+        'clientFormFactor': 'UNKNOWN_FORM_FACTOR',
+        'webpSupport': false,
+        'configInfo': {},
+        'tvAppInfo': {'appQuality': 'TV_APP_QUALITY_FULL_ANIMATION'},
+        'acceptHeader':
+            'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      },
+      'user': {'lockedSafetyMode': false},
+      'request': {'useSsl': true},
+    },
+    'contentCheckOk': true,
+    'racyCheckOk': true,
+  },
+  'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+  headers: {
+    'Sec-Fetch-Mode': 'navigate',
+    'Content-Type': 'application/json',
+    'Origin': 'https://www.youtube.com',
+  },
+);
+
+/// Fetches the stream manifest, trying several YouTube clients in order until
+/// one of them works. Different clients work for different videos and
+/// networks, so a single client is not reliable.
+Future<StreamManifest> getStreamManifestWithFallback(
+    YoutubeExplode yt, String videoId) async {
+  Object? lastException;
+
+  // The visionOS client returns full stream URLs, but only without the watch
+  // page: data from the watch page makes YouTube limit its URLs again.
+  try {
+    final manifest = await yt.videos.streamsClient.getManifest(
+      videoId,
+      ytClients: [youtubeVisionOsClient],
+      requireWatchPage: false,
+    );
+    if (manifest.muxed.isNotEmpty ||
+        manifest.videoOnly.isNotEmpty ||
+        manifest.audioOnly.isNotEmpty) {
+      return manifest;
+    }
+  } catch (e) {
+    lastException = e;
+  }
+
+  final clientOptions = <List<YoutubeApiClient>>[
+    [youtubeAndroidSdklessClient],
+    [YoutubeApiClient.ios],
+    [YoutubeApiClient.androidVr],
+    [youtubeTvClient],
+    [YoutubeApiClient.mweb],
+  ];
+
+  for (final clients in clientOptions) {
+    try {
+      final manifest = await yt.videos.streamsClient.getManifest(
+        videoId,
+        ytClients: clients,
+      );
+      if (manifest.muxed.isNotEmpty ||
+          manifest.videoOnly.isNotEmpty ||
+          manifest.audioOnly.isNotEmpty) {
+        return manifest;
+      }
+    } catch (e) {
+      lastException = e;
+    }
+  }
+
+  if (lastException is VideoUnplayableException) {
+    throw lastException;
+  }
+  throw VideoUnavailableException(
+      'Video "$videoId" does not contain any playable streams.');
+}
+
 /// Used to be able to get both manifests at the same time.
 Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
   YoutubeExplode yt = YoutubeExplode();
 
-  List<Future> futures = [
-    yt.videos.streamsClient.getManifest(params.videoId),
-  ];
-  if (params.closedCaptionsManifest == null) {
-    futures.add(yt.videos.closedCaptions.getManifest(
-      params.videoId,
-      formats: [ClosedCaptionFormat.vtt],
-    ));
-  }
-
-  final manifests = await Future.wait(futures);
-  StreamManifest streamManifest = manifests.elementAt(0) as StreamManifest;
-  late ClosedCaptionManifest closedCaptionManifest;
+  StreamManifest streamManifest =
+      await getStreamManifestWithFallback(yt, params.videoId);
+  ClosedCaptionManifest closedCaptionManifest;
 
   if (params.closedCaptionsManifest != null) {
     closedCaptionManifest = params.closedCaptionsManifest!;
   } else {
-    closedCaptionManifest = manifests.elementAt(1) as ClosedCaptionManifest;
+    try {
+      closedCaptionManifest = await yt.videos.closedCaptions.getManifest(
+        params.videoId,
+        formats: [ClosedCaptionFormat.vtt],
+      );
+    } catch (_) {
+      // Subtitles are optional: the video must still play without them.
+      closedCaptionManifest = ClosedCaptionManifest(const []);
+    }
   }
 
   Map<String, ClosedCaptionTrackInfo> tracksByLanguage = {};
@@ -1010,10 +1163,11 @@ Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
   List<MapEntry<String, String>> entries = [];
 
   if (!params.subtitlesCached) {
-    entries.addAll(
-      await Future.wait(
-        tracksByLanguage.values.whereNot((e) => e.isAutoGenerated).map(
-          (trackInfo) async {
+    final List<MapEntry<String, String>?> fetchedEntries =
+        await Future.wait(
+      tracksByLanguage.values.whereNot((e) => e.isAutoGenerated).map(
+        (trackInfo) async {
+          try {
             String shortCode = trackInfo.language.code.substring(0, 2);
             String xml = await YouTubeTranscriptFetcher().fetchCaptions(
                 params.videoId,
@@ -1029,10 +1183,14 @@ Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
             final subtitles = sb.toString().trim();
 
             return MapEntry(metadata, subtitles);
-          },
-        ),
+          } catch (_) {
+            // Subtitles are optional: skip a track that failed to load.
+            return null;
+          }
+        },
       ),
     );
+    entries.addAll(fetchedEntries.whereType<MapEntry<String, String>>());
   }
 
   Map<String, String> subtitlesByLanguageCache = {};

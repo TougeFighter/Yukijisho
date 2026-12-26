@@ -67,7 +67,7 @@ class DictionaryHtmlWidget extends ConsumerWidget {
     final textColor = Theme.of(context).brightness == Brightness.dark
         ? Colors.white
         : Colors.black;
-    final linkColor = Theme.of(context).colorScheme.error;
+    final linkColor = Theme.of(context).colorScheme.primary;
     final dictionaryFontSize = ref.read(appProvider).dictionaryFontSize;
     final fontSize = FontSize(dictionaryFontSize);
     const tableWidth = 0.3;

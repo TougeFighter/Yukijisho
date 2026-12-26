@@ -87,9 +87,7 @@ class DictionaryTermPage extends ConsumerWidget {
         SliverPositioned.fill(
           child: Card(
             color: cardColor?.withOpacity(opacity) ??
-                (appModel.isDarkMode
-                    ? Color.fromRGBO(16, 16, 16, opacity)
-                    : Color.fromRGBO(249, 249, 249, opacity)),
+                appModel.themeCardColor.withOpacity(opacity),
             elevation: 0,
             shape: const RoundedRectangleBorder(),
           ),
@@ -355,7 +353,7 @@ class _DictionaryTermPitchList extends ConsumerWidget {
                 padding: Spacing.of(context).insets.onlyBottom.semiSmall,
                 child: JidoujishoTag(
                   text: dictionary.name,
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: ref.watch(appProvider).themeTagColor,
                 ),
               ),
               ...pitchWidgets,
@@ -380,7 +378,7 @@ class _DictionaryTermPitchList extends ConsumerWidget {
             children: [
               JidoujishoTag(
                 text: dictionary.name,
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: ref.watch(appProvider).themeTagColor,
               ),
               ...pitchWidgets,
             ],
@@ -439,7 +437,7 @@ class _DictionaryTermFreqList extends ConsumerWidget {
           trailingText: frequenciesForDictionary.value
               .map((e) => e.displayValue)
               .join(', '),
-          backgroundColor: Colors.red.shade900,
+          backgroundColor: appModel.themeTagColor,
         ),
       );
     }).toList();

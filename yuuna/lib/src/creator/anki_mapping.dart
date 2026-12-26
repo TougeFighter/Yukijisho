@@ -111,6 +111,7 @@ class AnkiMapping {
       },
       AudioSentenceField.key: {
         0: ClearFieldEnhancement.key,
+        1: SentenceAudioTtsEnhancement.key,
       },
       TagsField.key: {
         0: ClearFieldEnhancement.key,
@@ -161,6 +162,7 @@ class AnkiMapping {
       },
       AudioSentenceField.key: {
         0: ClearFieldEnhancement.key,
+        1: SentenceAudioTtsEnhancement.key,
       },
       TagsField.key: {
         0: ClearFieldEnhancement.key,
@@ -213,6 +215,7 @@ class AnkiMapping {
       },
       AudioSentenceField.key: {
         0: ClearFieldEnhancement.key,
+        1: SentenceAudioTtsEnhancement.key,
       },
       TagsField.key: {
         0: ClearFieldEnhancement.key,

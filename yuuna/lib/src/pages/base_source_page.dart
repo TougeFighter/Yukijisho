@@ -360,9 +360,10 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
               shape: const RoundedRectangleBorder(),
               child: Column(
                 children: [
-                  const LinearProgressIndicator(
+                  LinearProgressIndicator(
                     backgroundColor: Colors.transparent,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary),
                     minHeight: 2.75,
                   ),
                   Expanded(child: Container())
@@ -390,9 +391,7 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
             child: Card(
               color: appModel.overrideDictionaryColor
                       ?.withOpacity(dictionaryEntryOpacity) ??
-                  (Theme.of(context).brightness == Brightness.dark
-                      ? Color.fromRGBO(16, 16, 16, dictionaryEntryOpacity)
-                      : Color.fromRGBO(249, 249, 249, dictionaryEntryOpacity)),
+                  appModel.themeCardColor.withOpacity(dictionaryEntryOpacity),
               elevation: 0,
               shape: const RoundedRectangleBorder(),
               child: Column(

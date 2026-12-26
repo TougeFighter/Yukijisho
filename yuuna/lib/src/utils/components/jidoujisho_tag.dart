@@ -87,7 +87,7 @@ class JidoujishoTag extends StatelessWidget {
                 Flexible(
                   child: Container(
                     padding: Spacing.of(context).insets.all.extraSmall,
-                    color: Colors.red.shade400,
+                    color: Theme.of(context).colorScheme.primary,
                     child: Text(
                       trailingText!,
                       style: Theme.of(context)

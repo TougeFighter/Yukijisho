@@ -115,7 +115,7 @@ class CardCreatorAction extends QuickAction {
   }) async {
     bool hasDuplicates = await appModel.checkForDuplicates(heading.term);
     if (hasDuplicates) {
-      return Colors.red;
+      return appModel.themeAccentColor;
     } else {
       return null;
     }

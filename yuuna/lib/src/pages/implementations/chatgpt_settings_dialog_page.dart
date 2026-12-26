@@ -15,6 +15,7 @@ class ChatgptSettingsDialogPage extends BasePage {
 
 class _ChatgptSettingsDialogPageState extends BasePageState {
   late TextEditingController _apiKeyController;
+  late TextEditingController _deepSeekApiKeyController;
 
   @override
   void initState() {
@@ -22,6 +23,8 @@ class _ChatgptSettingsDialogPageState extends BasePageState {
 
     _apiKeyController =
         TextEditingController(text: ReaderChatgptSource.instance.apiKey ?? '');
+    _deepSeekApiKeyController = TextEditingController(
+        text: ReaderChatgptSource.instance.deepSeekApiKey ?? '');
   }
 
   @override
@@ -69,11 +72,36 @@ class _ChatgptSettingsDialogPageState extends BasePageState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              buildProviderSelector(),
+              const Space.normal(),
               buildApiKeyField(),
+              const Space.normal(),
+              buildDeepSeekApiKeyField(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget buildProviderSelector() {
+    return DropdownButtonFormField<String>(
+      value: ReaderChatgptSource.instance.provider,
+      decoration: InputDecoration(
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelText: t.ai_provider,
+      ),
+      items: const [
+        DropdownMenuItem(value: 'chatgpt', child: Text('ChatGPT')),
+        DropdownMenuItem(value: 'deepseek', child: Text('DeepSeek')),
+      ],
+      onChanged: (value) {
+        if (value == null) {
+          return;
+        }
+        ReaderChatgptSource.instance.setProvider(value);
+        setState(() {});
+      },
     );
   }
 
@@ -85,7 +113,20 @@ class _ChatgptSettingsDialogPageState extends BasePageState {
       controller: _apiKeyController,
       decoration: InputDecoration(
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelText: t.api_key,
+        labelText: t.chatgpt_api_key,
+      ),
+    );
+  }
+
+  Widget buildDeepSeekApiKeyField() {
+    return TextField(
+      onChanged: (value) {
+        ReaderChatgptSource.instance.setDeepSeekApiKey(value.trim());
+      },
+      controller: _deepSeekApiKeyController,
+      decoration: InputDecoration(
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelText: t.deepseek_api_key,
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yuuna/models.dart';
 
 /// An option to show in a bottom sheet.
 class JidoujishoBottomSheetOption {
@@ -45,8 +44,6 @@ class JidoujishoBottomSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    AppModel appModel = ref.watch(appProvider);
-
     ScrollController scrollController = ScrollController();
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (scrollController.hasClients && scrollToExtent) {
@@ -69,17 +66,15 @@ class JidoujishoBottomSheet extends ConsumerWidget {
           leading: Icon(
             option.icon,
             size: 20,
-            color: Colors.red,
+            color: Theme.of(context).colorScheme.primary,
           ),
           title: Text(
             option.label,
             maxLines: 1,
             style: TextStyle(
-              color: (option.active)
-                  ? Colors.red
-                  : appModel.isDarkMode
-                      ? Colors.white
-                      : Colors.black,
+              color: option.active
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
             ),
           ),
           onTap: () async {

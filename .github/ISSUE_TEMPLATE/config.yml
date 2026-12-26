@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Original Jidoujisho issues
+    url: https://github.com/arianneorpilla/jidoujisho/issues
+    about: Report bugs that also exist in the original app and are not related to fork changes.
+  - name: Security reports
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Please report security problems privately through the repository Security tab.

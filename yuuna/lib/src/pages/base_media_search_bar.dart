@@ -36,10 +36,8 @@ abstract class BaseMediaSearchBarState<T extends BaseMediaSearchBar>
       builder: buildFloatingSearchBody,
       borderRadius: BorderRadius.zero,
       elevation: 0,
-      backgroundColor: appModel.isDarkMode
-          ? const Color.fromARGB(255, 30, 30, 30)
-          : const Color.fromARGB(255, 229, 229, 229),
-      backdropColor: appModel.isDarkMode ? Colors.black : Colors.white,
+      backgroundColor: appModel.themeSurfaceColor,
+      backdropColor: appModel.themeBackdropColor,
       accentColor: theme.colorScheme.primary,
       scrollPadding: const EdgeInsets.only(top: 6, bottom: 56),
       transitionDuration: Duration.zero,

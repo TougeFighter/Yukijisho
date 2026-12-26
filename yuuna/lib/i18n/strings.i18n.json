@@ -65,8 +65,10 @@
     "catalog_delete_confirmation": "This catalog will be deleted. Are you sure you want to do this?",
     "dictionaries_deleting_data": "Deleting dictionary data...",
     "dictionaries_menu_empty": "Import a dictionary for use",
-    "options_theme_light": "Use light theme",
-    "options_theme_dark": "Use dark theme",
+    "options_theme": "Theme",
+    "options_theme_light": "Light theme",
+    "options_theme_dark": "Dark theme",
+    "options_theme_winter": "Winter dark blue theme",
     "options_incognito_on": "Turn on incognito mode",
     "options_incognito_off": "Turn off incognito mode",
     "options_dictionaries": "Manage dictionaries",
@@ -377,6 +379,9 @@
     "missing_api_key": "API key not provided",
     "chatgpt_error": "There was an error in getting a response from ChatGPT.",
     "api_key": "API Key",
+    "ai_provider": "AI provider",
+    "chatgpt_api_key": "ChatGPT API Key",
+    "deepseek_api_key": "DeepSeek API Key",
     "subtitle_delay_set": "Subtitle delay set to $ms ms.",
     "cancel": "Cancel",
     "server_port_in_use": "Local server port already in use",
@@ -438,5 +443,10 @@
     "chinese_font": "Chinese font",
     "chinese_font_auto": "Auto",
     "chinese_font_system": "System",
-    "chinese_text_size": "Chinese text size"
-  }
+        "chinese_text_size": "Chinese text size",
+    "language_profile": "Language profile",
+    "language_profile_description": "Each target language has its own profile. Dictionaries, dictionary history, watch history, books and other data are stored separately for each language.",
+    "language_profile_switch_title": "Switch language profile?",
+    "language_profile_switch_description": "The app will restart and load the selected language profile. Data for the current language stays saved.",
+    "language_profile_switch_confirm": "SWITCH"
+}

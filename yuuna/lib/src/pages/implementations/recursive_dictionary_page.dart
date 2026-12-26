@@ -105,9 +105,7 @@ class _RecursiveDictionaryPageState
   }
 
   Widget buildFloatingSearchBar() {
-    Color? backgroundColor = appModel.isDarkMode
-        ? const Color.fromARGB(255, 30, 30, 30)
-        : const Color.fromARGB(255, 229, 229, 229);
+    Color? backgroundColor = appModel.themeSurfaceColor;
     if (appModel.overrideDictionaryColor != null && !_isCreatorOpen) {
       if ((appModel.overrideDictionaryTheme ?? theme).brightness ==
           Brightness.dark) {

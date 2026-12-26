@@ -200,9 +200,7 @@ class _PlayerTranscriptPageState
             builder: (_, __) => const SizedBox.shrink(),
             borderRadius: BorderRadius.zero,
             elevation: 0,
-            backgroundColor: appModel.isDarkMode
-                ? const Color.fromARGB(255, 30, 30, 30)
-                : const Color.fromARGB(255, 229, 229, 229),
+            backgroundColor: appModel.themeSurfaceColor,
             backdropColor: Colors.transparent,
             accentColor: theme.colorScheme.primary,
             scrollPadding: const EdgeInsets.only(top: 6, bottom: 56),
@@ -370,7 +368,8 @@ class _PlayerTranscriptPageState
       builder: (context, value, __) {
         return JidoujishoIconButton(
           tooltip: t.search,
-          enabledColor: value ? Colors.red : null,
+          enabledColor:
+              value ? Theme.of(context).colorScheme.primary : null,
           icon: Icons.search,
           onTap: () async {
             bool newValue = !_searchNotifier.value;
@@ -395,7 +394,9 @@ class _PlayerTranscriptPageState
       notifier: _playerModeNotifier,
       builder: (context, _, __) {
         return JidoujishoIconButton(
-          enabledColor: appModel.isTranscriptPlayerMode ? Colors.red : null,
+          enabledColor: appModel.isTranscriptPlayerMode
+              ? Theme.of(context).colorScheme.primary
+              : null,
           tooltip: t.transcript_playback_mode,
           icon: Icons.playlist_play,
           onTap: () async {
@@ -752,7 +753,10 @@ class _PlayerTranscriptPageState
             builder: (context, currentSubtitle, child) {
               return ListTile(
                 selected: _selectedIndexNotifier.value == index,
-                selectedTileColor: Colors.red.withOpacity(0.15),
+                selectedTileColor: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withOpacity(0.15),
                 dense: true,
                 title: child,
                 onTap: () async {
@@ -782,10 +786,10 @@ class _PlayerTranscriptPageState
                 if (appModel.subtitleTimingsShown)
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.textsms_outlined,
                         size: 12,
-                        color: Colors.red,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                       const Space.semiBig(),
                       Text(

@@ -10,6 +10,7 @@ import 'package:filesystem_picker/filesystem_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_logs/flutter_logs.dart';
 import 'package:flutter_vlc_player/flutter_vlc_player.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:multi_value_listenable_builder/multi_value_listenable_builder.dart';
@@ -162,17 +163,6 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           }
         }
 
-        if (source is PlayerNetworkStreamSource) {
-          await ReceiveIntent.setResult(
-            kActivityResultOk,
-            action: 'is.xyz.mpv.MPVActivity.result',
-            data: {
-              'position': _positionNotifier.value.inMilliseconds,
-              'duration': _durationNotifier.value.inMilliseconds,
-            },
-          );
-          appModel.shutdown();
-        }
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
@@ -287,49 +277,55 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           ),
         ],
       );
-    } catch (e) {
-      if (e is VideoUnavailableException || e is VideoUnplayableException) {
-        if (mounted) {
-          showDialog(
-            barrierDismissible: false,
-            context: context,
-            builder: (context) {
-              return AlertDialog(
-                title: Text(
-                  t.video_unavailable,
-                ),
-                content: Text(
-                  t.video_unavailable_content,
-                  textAlign: TextAlign.justify,
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () async {
-                      if (mounted) {
-                        Navigator.pop(context);
-                      }
+    } catch (e, stack) {
+      FlutterLogs.logError(
+        'jidoujisho',
+        e is VideoUnavailableException || e is VideoUnplayableException
+            ? e.toString()
+            : 'Failed to prepare media: $e',
+        stack.toString(),
+      );
 
-                      await onSourcePagePop();
+      if (mounted) {
+        showDialog(
+          barrierDismissible: false,
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text(
+                t.video_unavailable,
+              ),
+              content: Text(
+                t.video_unavailable_content,
+                textAlign: TextAlign.justify,
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () async {
+                    if (mounted) {
+                      Navigator.pop(context);
+                    }
 
-                      if (mounted) {
-                        Navigator.pop(context, true);
-                      }
-                      await appModel.closeMedia(
-                        ref: ref,
-                        mediaSource: appModel.currentMediaSource!,
-                        item: widget.item,
-                      );
-                    },
-                    child: Text(t.dialog_close),
-                  ),
-                ],
-              );
-            },
-          );
-        } else {
-          rethrow;
-        }
+                    await onSourcePagePop();
+
+                    if (mounted) {
+                      Navigator.pop(context, true);
+                    }
+                    await appModel.closeMedia(
+                      ref: ref,
+                      mediaSource: appModel.currentMediaSource!,
+                      item: widget.item,
+                    );
+                  },
+                  child: Text(t.dialog_close),
+                ),
+              ],
+            );
+          },
+        );
+        return;
       }
+      rethrow;
     }
 
     _playerController = futures.elementAt(0) as VlcPlayerController;
@@ -426,21 +422,14 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       appModel.audioHandler?.mediaItem.add(mediaItem);
       appModel.audioHandler?.playbackState.add(playbackState);
 
-      try {
+      final Uri? artUri = _getNotificationArtUri();
+      if (artUri != null) {
         appModel.audioHandler?.mediaItem.add(
           appModel.audioHandler?.mediaItem.value?.copyWith.call(
-            artUri: source is PlayerYoutubeSource
-                ? Uri.parse(
-                    widget.item!.extraUrl ?? widget.item!.imageUrl ?? '')
-                : Uri.file(
-                    source.getOverrideThumbnailFilename(
-                      appModel: appModel,
-                      item: widget.item!,
-                    ),
-                  ),
+            artUri: artUri,
           ),
         );
-      } finally {}
+      }
     }
 
     _playerController.addOnInitListener(() async {
@@ -780,6 +769,26 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     );
 
     appModel.isProcessingEmbeddedSubtitles = false;
+  }
+
+  /// Returns the notification artwork URI only when the artwork exists.
+  Uri? _getNotificationArtUri() {
+    if (source is PlayerYoutubeSource) {
+      final String? url = widget.item!.extraUrl ?? widget.item!.imageUrl;
+      if (url == null || url.isEmpty) {
+        return null;
+      }
+      return Uri.tryParse(url);
+    }
+
+    final String thumbnailPath = source.getOverrideThumbnailFilename(
+      appModel: appModel,
+      item: widget.item!,
+    );
+    if (!File(thumbnailPath).existsSync()) {
+      return null;
+    }
+    return Uri.file(thumbnailPath);
   }
 
   /// This updates the media item to its new position and duration and also
@@ -1376,7 +1385,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                   '${getPositionText()} / ${getDurationText()}',
                   style: TextStyle(
                     color: (shadowingSubtitle != null)
-                        ? Colors.red
+                        ? Theme.of(context).colorScheme.primary
                         : appModel.isDarkMode
                             ? Colors.white
                             : Colors.black,
@@ -1414,7 +1423,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
         return Expanded(
           child: Slider(
-            activeColor: Colors.red,
+            activeColor: Theme.of(context).colorScheme.primary,
             inactiveColor: Theme.of(context).unselectedWidgetColor,
             value: sliderValue,
             max: (!validPosition || isEnded)
@@ -2653,7 +2662,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       rootDirectories: await appModel
           .getFilePickerDirectoriesForMediaType(PlayerMediaType.instance),
       fsType: FilesystemType.file,
-      folderIconColor: Colors.red,
+      folderIconColor: themeData.colorScheme.primary,
       themeData: themeData,
     );
 

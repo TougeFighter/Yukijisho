@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:spaces/spaces.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:yuuna/media.dart';
+import 'package:yuuna/models.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
 
@@ -314,13 +315,72 @@ class _HomePageState extends BasePageState<HomePage>
     );
   }
 
+  void showThemeDialog() {
+    final options = [
+      (
+        key: AppModel.themeLight,
+        label: t.options_theme_light,
+        icon: Icons.light_mode,
+      ),
+      (
+        key: AppModel.themeDark,
+        label: t.options_theme_dark,
+        icon: Icons.dark_mode,
+      ),
+      (
+        key: AppModel.themeWinter,
+        label: t.options_theme_winter,
+        icon: Icons.ac_unit,
+      ),
+    ];
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(t.options_theme),
+        children: [
+          for (final option in options)
+            buildThemeOption(
+              dialogContext,
+              key: option.key,
+              label: option.label,
+              icon: option.icon,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildThemeOption(
+    BuildContext dialogContext, {
+    required String key,
+    required String label,
+    required IconData icon,
+  }) {
+    bool selected = appModel.themeKey == key;
+    Color? accent = selected ? Theme.of(context).colorScheme.primary : null;
+    return SimpleDialogOption(
+      onPressed: () {
+        Navigator.of(dialogContext).pop();
+        appModel.setTheme(key);
+      },
+      child: Row(
+        children: [
+          Icon(icon, color: accent),
+          const Space.normal(),
+          Expanded(child: Text(label)),
+          if (selected) Icon(Icons.check, color: accent),
+        ],
+      ),
+    );
+  }
+
   List<PopupMenuItem<VoidCallback>> getMenuItems() {
     return [
       buildPopupItem(
-        label:
-            appModel.isDarkMode ? t.options_theme_light : t.options_theme_dark,
-        icon: appModel.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-        action: appModel.toggleDarkMode,
+        label: t.options_theme,
+        icon: Icons.palette_outlined,
+        action: showThemeDialog,
       ),
       // if ((appModel.androidDeviceInfo.version.sdkInt ?? 0) >= 33)
       //   buildPopupItem(

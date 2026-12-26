@@ -191,8 +191,8 @@ class YouTubeTranscriptFetcher {
     client: InnerTubeClient(
       hl: 'en',
       gl: 'US',
-      clientName: 'WEB',
-      clientVersion: '2.20210721.00.00',
+      clientName: 'ANDROID',
+      clientVersion: '20.10.38',
     ),
   );
 
@@ -302,7 +302,7 @@ class YouTubeTranscriptFetcher {
       headers: {
         'Content-Type': 'application/json',
         'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip',
       },
       body: jsonEncode({
         'context': _innertubeContext.toJson(),
@@ -375,8 +375,17 @@ class YouTubeTranscriptFetcher {
   }
 
   Future<String> _fetchCaptionXml(String captionUrl) async {
+    // Ask for the srv1 format: its <text start dur> XML is what
+    // [CaptionParser] expects.
+    final Uri url = Uri.parse(captionUrl);
+    final Uri srv1Url = url.replace(
+      queryParameters: {
+        ...url.queryParameters,
+        'fmt': 'srv1',
+      },
+    );
     final response = await _httpClient.get(
-      Uri.parse(captionUrl),
+      srv1Url,
       headers: {
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',

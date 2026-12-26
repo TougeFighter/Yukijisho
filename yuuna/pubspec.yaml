@@ -1,7 +1,7 @@
 name: yuuna
 description: A full-featured immersion language learning suite for mobile.
 publish_to: 'none'
-version: 2.9.1+200
+version: 2.10.0-beta.1+209
 environment:
   sdk: ">=3.0.0<4.0.0"
   flutter: "^3.13.5"
@@ -145,9 +145,7 @@ dependencies:
       path: wakelock
   web_socket_channel: ^2.3.0
   youtube_explode_dart:
-    git:
-      url: https://github.com/Coronon/youtube_explode_dart
-      ref: caa3023386dbc10e69c99f49f491148094874671
+    path: third_party/youtube_explode_dart
   
 dependency_overrides:
   collection: ^1.17.2

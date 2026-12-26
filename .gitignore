@@ -43,3 +43,27 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local build outputs and archives
+*.apk
+*.aab
+*.zip
+
+# Local secrets and signing files
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+**/android/key.properties
+**/android/local.properties
+.env
+.env.*
+
+# Internal development notes (kept locally, not published)
+WORKLOG.md
+PROJECT_STATUS.md
+
+# Local tool folders
+.vscode/
+.fvm/

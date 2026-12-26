@@ -210,8 +210,10 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get catalog_delete_confirmation => 'This catalog will be deleted. Are you sure you want to do this?';
 	String get dictionaries_deleting_data => 'Deleting dictionary data...';
 	String get dictionaries_menu_empty => 'Import a dictionary for use';
-	String get options_theme_light => 'Use light theme';
-	String get options_theme_dark => 'Use dark theme';
+	String get options_theme => 'Theme';
+	String get options_theme_light => 'Light theme';
+	String get options_theme_dark => 'Dark theme';
+	String get options_theme_winter => 'Winter dark blue theme';
 	String get options_incognito_on => 'Turn on incognito mode';
 	String get options_incognito_off => 'Turn off incognito mode';
 	String get options_dictionaries => 'Manage dictionaries';
@@ -499,6 +501,9 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get missing_api_key => 'API key not provided';
 	String get chatgpt_error => 'There was an error in getting a response from ChatGPT.';
 	String get api_key => 'API Key';
+	String get ai_provider => 'AI provider';
+	String get chatgpt_api_key => 'ChatGPT API Key';
+	String get deepseek_api_key => 'DeepSeek API Key';
 	String subtitle_delay_set({required Object ms}) => 'Subtitle delay set to ${ms} ms.';
 	String get cancel => 'Cancel';
 	String get server_port_in_use => 'Local server port already in use';
@@ -550,6 +555,11 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get chinese_font_auto => 'Auto';
 	String get chinese_font_system => 'System';
 	String get chinese_text_size => 'Chinese text size';
+	String get language_profile => 'Language profile';
+	String get language_profile_description => 'Each target language has its own profile. Dictionaries, dictionary history, watch history, books and other data are stored separately for each language.';
+	String get language_profile_switch_title => 'Switch language profile?';
+	String get language_profile_switch_description => 'The app will restart and load the selected language profile. Data for the current language stays saved.';
+	String get language_profile_switch_confirm => 'SWITCH';
 }
 
 // Path: retrying_in
@@ -648,8 +658,10 @@ extension on _StringsEn {
 			case 'catalog_delete_confirmation': return 'This catalog will be deleted. Are you sure you want to do this?';
 			case 'dictionaries_deleting_data': return 'Deleting dictionary data...';
 			case 'dictionaries_menu_empty': return 'Import a dictionary for use';
-			case 'options_theme_light': return 'Use light theme';
-			case 'options_theme_dark': return 'Use dark theme';
+			case 'options_theme': return 'Theme';
+			case 'options_theme_light': return 'Light theme';
+			case 'options_theme_dark': return 'Dark theme';
+			case 'options_theme_winter': return 'Winter dark blue theme';
 			case 'options_incognito_on': return 'Turn on incognito mode';
 			case 'options_incognito_off': return 'Turn off incognito mode';
 			case 'options_dictionaries': return 'Manage dictionaries';
@@ -937,6 +949,9 @@ extension on _StringsEn {
 			case 'missing_api_key': return 'API key not provided';
 			case 'chatgpt_error': return 'There was an error in getting a response from ChatGPT.';
 			case 'api_key': return 'API Key';
+			case 'ai_provider': return 'AI provider';
+			case 'chatgpt_api_key': return 'ChatGPT API Key';
+			case 'deepseek_api_key': return 'DeepSeek API Key';
 			case 'subtitle_delay_set': return ({required Object ms}) => 'Subtitle delay set to ${ms} ms.';
 			case 'cancel': return 'Cancel';
 			case 'server_port_in_use': return 'Local server port already in use';
@@ -994,6 +1009,11 @@ extension on _StringsEn {
 			case 'chinese_font_auto': return 'Auto';
 			case 'chinese_font_system': return 'System';
 			case 'chinese_text_size': return 'Chinese text size';
+			case 'language_profile': return 'Language profile';
+			case 'language_profile_description': return 'Each target language has its own profile. Dictionaries, dictionary history, watch history, books and other data are stored separately for each language.';
+			case 'language_profile_switch_title': return 'Switch language profile?';
+			case 'language_profile_switch_description': return 'The app will restart and load the selected language profile. Data for the current language stays saved.';
+			case 'language_profile_switch_confirm': return 'SWITCH';
 			default: return null;
 		}
 	}

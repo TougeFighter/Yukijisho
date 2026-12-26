@@ -1,0 +1,56 @@
+name: Feature Request
+description: Suggest an idea or improvement for Yukijisho.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. This is an independent fork of Jidoujisho, not the official app. Core features stay free.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What are you trying to do, and what makes it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe what you would like the app to do. Mockups are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chinese language support
+        - Language profiles
+        - Player
+        - Reader
+        - Dictionary
+        - Card Creator / Anki
+        - AI chat (ChatGPT / DeepSeek)
+        - TTS
+        - Build or installation
+        - Other
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Screenshots, links to similar features, or other notes.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find the same request.
+          required: true
+        - label: I understand that this is a volunteer fork and the request may not be implemented or may take time.
+          required: true

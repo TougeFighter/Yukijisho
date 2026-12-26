@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gpt_tokenizer/flutter_gpt_tokenizer.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:http/http.dart' as http;
 import 'package:progress_indicators/progress_indicators.dart';
 import 'package:remove_emoji/remove_emoji.dart';
 import 'package:spaces/spaces.dart';
@@ -75,16 +76,18 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
       _lastOrientation = orientation;
     }
 
-    if (source.apiKey == null || source.apiKey!.trim().isEmpty) {
+    if (source.activeApiKey == null || source.activeApiKey!.trim().isEmpty) {
       return buildNoApiKey();
     } else {
-      _openAI = OpenAI.instance.build(
-        token: source.apiKey,
-        baseOption: HttpSetup(
-          receiveTimeout: const Duration(seconds: 5),
-        ),
-        enableLog: true,
-      );
+      if (!source.usesDeepSeek) {
+        _openAI = OpenAI.instance.build(
+          token: source.apiKey,
+          baseOption: HttpSetup(
+            receiveTimeout: const Duration(seconds: 5),
+          ),
+          enableLog: true,
+        );
+      }
 
       return Column(
         children: [
@@ -244,24 +247,9 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
 
     Future.delayed(const Duration(milliseconds: 100), scrollToBottom);
 
-    int? responseIndex;
-
-    final chatComplete = _openAI.onChatCompletionSSE(
-      request: ChatCompleteText(
-        model: ChatModel.gptTurbo0301,
-        messages: await getMessages(),
-        maxToken: 1500,
-      ),
-    );
-
-    _streamSubscription = chatComplete.listen(
-      (data) {
-        if (responseIndex != data.choices.lastOrNull?.index) {
-          responseIndex = data.choices.lastOrNull?.index;
-          _buffer.clear();
-        }
-
-        _buffer.write(data.choices.lastOrNull?.message?.content);
+    _streamSubscription = _responseStream(await getMessages()).listen(
+      (delta) {
+        _buffer.write(delta);
         _progressNotifier.value = _buffer.toString();
 
         _scrollController.animateTo(_scrollController.position.minScrollExtent,
@@ -301,6 +289,81 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
       },
       onDone: addBotMessage,
     );
+  }
+
+  Stream<String> _responseStream(List<Map<String, String>> messages) {
+    if (source.usesDeepSeek) {
+      return _deepSeekStream(messages);
+    }
+    return _openAI
+        .onChatCompletionSSE(
+          request: ChatCompleteText(
+            model: ChatModel.gptTurbo0301,
+            messages: messages,
+            maxToken: 1500,
+          ),
+        )
+        .map((data) => data.choices.lastOrNull?.message?.content ?? '');
+  }
+
+  Stream<String> _deepSeekStream(List<Map<String, String>> messages) async* {
+    final client = http.Client();
+    try {
+      final request = http.Request(
+        'POST',
+        Uri.parse('https://api.deepseek.com/chat/completions'),
+      );
+      request.headers['Authorization'] = 'Bearer ${source.deepSeekApiKey}';
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode({
+        'model': 'deepseek-chat',
+        'messages': messages,
+        'stream': true,
+        'max_tokens': 1500,
+        'temperature': 0.3,
+      });
+
+      final response = await client.send(request);
+      if (response.statusCode != 200) {
+        final body = await response.stream.bytesToString();
+        throw Exception('DeepSeek error ${response.statusCode}: $body');
+      }
+
+      await for (final line in response.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())) {
+        final trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) {
+          continue;
+        }
+        final payload = trimmed.substring(5).trim();
+        if (payload.isEmpty || payload == '[DONE]') {
+          continue;
+        }
+        final data = jsonDecode(payload);
+        if (data is! Map) {
+          continue;
+        }
+        final choices = data['choices'];
+        if (choices is! List || choices.isEmpty) {
+          continue;
+        }
+        final choice = choices.first;
+        if (choice is! Map) {
+          continue;
+        }
+        final delta = choice['delta'];
+        if (delta is! Map) {
+          continue;
+        }
+        final content = delta['content'];
+        if (content is String && content.isNotEmpty) {
+          yield content;
+        }
+      }
+    } finally {
+      client.close();
+    }
   }
 
   void addBotMessage() {
@@ -512,7 +575,8 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
         right: Spacing.of(context).spaces.normal,
       ),
       child: Card(
-        color: isBot ? null : Colors.red.withOpacity(0.5),
+        color:
+            isBot ? null : Theme.of(context).colorScheme.primary.withOpacity(0.5),
         shape: const RoundedRectangleBorder(),
         child: Padding(
           padding: Spacing.of(context).insets.all.normal,

@@ -1,274 +1,186 @@
-<p align="center">
-  <img src="https://github.com/arianneorpilla/jidoujisho/blob/main/yuuna/assets/meta/icon.png" width="250" height="250">
-</p>
-<h3 align="center">jidoujisho</h3>
-<p align="center">A full-featured immersion language learning suite for mobile.</p>
-<p align="center">
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.9.1">
-    <img src="https://img.shields.io/github/v/release/arianneorpilla/jidoujisho?include_prereleases" alt="latest release" />
-  </a>
-  <a href="https://github.com/arianneorpilla/jidoujisho/commits/main">
-    <img src="https://img.shields.io/github/last-commit/arianneorpilla/jidoujisho" alt="latest commit" />
-  </a>
-  <a href="https://github.com/arianneorpilla/jidoujisho/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/arianneorpilla/jidoujisho/main.yml" alt="actions" />
-  </a>
-  <a href="https://github.com/arianneorpilla/jidoujisho/stargazers">
-    <img src="https://img.shields.io/github/stars/arianneorpilla/jidoujisho" alt="stars" />
-  </a>
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/">
-    <img src="https://img.shields.io/github/downloads/arianneorpilla/jidoujisho/total" alt="downloads" />
-  </a>
-  <a href="https://github.com/arianneorpilla/jidoujisho/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/arianneorpilla/jidoujisho" alt="license" />
-  </a>
-  <a href="https://crowdin.com/project/jidoujisho">
-    <img src="https://img.shields.io/badge/translate-crowdin-9C86B8" alt="translate" />
-  </a>
-  <a href="https://ko-fi.com/arianneorpilla">
-    <img src="https://img.shields.io/badge/donate-ko--fi-ff5f5f" alt="donate" />
-  </a>
-</p>
+# Yukijisho
 
+**Yukijisho** is an independent, community fork of [Jidoujisho](https://github.com/arianneorpilla/jidoujisho), a full-featured immersion language learning suite for Android. This fork adds Mandarin Chinese support, per-language data profiles, AI provider choice, sentence TTS, Anki reading fixes and other quality-of-life changes.
 
----
+> **Not official.** Yukijisho is not the official continuation of Jidoujisho. It is not affiliated with or endorsed by the original author (arianneorpilla). All original work and credit belong to the Jidoujisho project and its contributors.
 
-<p align="center" style="margin:0"><b>‍🧪 Latest Release:
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.9.1">2.9.1</a>
-</b></p>
+[Русская версия](README_RU.md)
 
-<b>
-<p align="center" style="margin:0"><b>📚 Resources:</b><br>
-  🏠 <a href="https://github.com/arianneorpilla/jidoujisho/wiki">Wiki</a> · 
-  ❓ <a href="https://github.com/arianneorpilla/jidoujisho/wiki/1.-FAQ">FAQ</a> · 
-  🩺 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/2.-Troubleshooting">Troubleshooting</a> · 
-  🚀 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/3.-Getting-Started">Getting Started</a> ·
-  🃏 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/4.-Flashcard-Creation">Flashcard Creation</a> ·
-  🗃️ <a href="https://github.com/arianneorpilla/jidoujisho/wiki/5.-Workflow-Setup">Workflow Setup</a> · 
-  🎥 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/6.-Viewing-Media">Viewing Media</a> · 
-  💡 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/7.-Tips-and-Tricks">Tips and Tricks</a> · 
-  🧑‍💻 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/8.-Development">Development</a> · 
-  👥 <a href="https://github.com/arianneorpilla/jidoujisho/wiki/9.-Contribution">Contribution</a> · 
-  📑 <a href="https://arianneorpilla.github.io/jidoujisho">API Documentation</a>
-</p>
-</b>
+## Contents
 
-<p align="center" style="margin:0"><b>🗒️ Release Notes:</b><br>
-<i>(Legacy)</i> <b><a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.3.0-beta">0.3</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.4-beta">0.4</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.5.2-beta">0.5</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.6.1-beta">0.6</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.7.2-beta">0.7</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.8.1-beta">0.8</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.9.3-beta">0.9</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.10.0-beta">0.10</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.11.3-beta">0.11</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.12.4-beta">0.12</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.13.7-beta">0.13</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.14.2-beta">0.14</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.15.8-beta">0.15</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.16.7-beta">0.16</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.17.4-beta">0.17</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.18.1-beta">0.18</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.19.1-beta">0.19</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.20.1-beta">0.20</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.21.2-beta">0.21</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.22.1-beta">0.22</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.23.2-beta">0.23</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.24.5-beta">0.24</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.25.12-beta">0.25</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/0.26.3-beta">0.26</a><br>
-</b><i>(Chisa)</i> <b>
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/1.0.0">1.0</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/1.1">1.1</a><br>
-</b><i>(Yuuna)</i> <b>
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.0.0">2.0</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.1">2.1</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.2">2.2</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.3">2.3</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.4">2.4</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.5">2.5</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.6.0">2.6</a> · 
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.7.0">2.7</a> ·
-  <a href="https://github.com/arianneorpilla/jidoujisho/releases/tag/2.8.0">2.8</a></b>
-</p>
+- [About](#about)
+- [Features](#features)
+- [What this fork adds](#what-this-fork-adds)
+- [Chinese language support](#chinese-language-support)
+- [Screenshots](#screenshots)
+- [Installation](#installation)
+- [Updating](#updating)
+- [Building from source](#building-from-source)
+- [Compatibility](#compatibility)
+- [Known limitations](#known-limitations)
+- [Credits and upstream](#credits-and-upstream)
+- [License](#license)
 
+## About
 
-# 📱 Language learning in the palm of your hand
-**jidoujisho** is a video player, reading aid, dictionary and card creation toolkit with features specifically helpful for language learners.
-* 📖 Tap and drag selection of subtitles and paragraphs allows for **instant dictionary lookups**
-* 🃏 **Export flashcards to AnkiDroid**, complete with image and audio of the current context
-* 📺 **Watch videos or listen to audio with subtitles** from local device storage, YouTube or stream from a Jellyfin library or a direct URL
-* 📚 Read books anywhere and offline, via an **embedded, self-hosted ッツ Ebook Reader**
-* 🖼️ Read and mine manga pre-processed with **Mokuro**, and export or crop the current image
-* 🕸️ **WebSocket support** allows convenient use alongside texthookers for visual novels, games and more
-* 🎶 Get lyrics and easily make **dictionary lookups for the current playing song** in your music app
-* 🤖 **Interact with ChatGPT** in your target language to get grammar information, example sentences and more 
-* 📘 **Use Yomichan dictionaries** with pitch and frequency information, and selectively collapse and expand dictionaries by default
-* ⛏ **Frictionless sentence mining and flashcard creation workflow** with support for modular enhancements and automations
+Jidoujisho is a video player, reading aid, dictionary and flashcard creation toolkit for language learners. Yukijisho keeps the original application and its workflow, and adds features that are useful for Chinese learners and for users who study more than one language.
 
-# 🎞️ A glimpse of jidoujisho in action
+The current source tree builds **Yukijisho Beta** (version `2.10.0-beta.1`, version code `209`, package `app.jidoujisho.zh.beta`).
 
-<p align="center" style="margin:0">
-   <img src="https://i.postimg.cc/Ls9Dv3FP/Screenshot-20230406-152827.png" width="24%">
-   <img src="https://i.postimg.cc/hGg27LKM/Screenshot-20230607-232936.png" width="24%">
-   <img src="https://i.postimg.cc/gJDPQDxP/Screenshot-20230406-152331.png" width="24%">
-   <img src="https://i.postimg.cc/x1WFhfrZ/Screenshot-20230406-152042.png" width="24%">
-</p>
-<p align="center" style="margin:0">
-  <img src="https://i.postimg.cc/yxYnpYzP/Screenshot-20230406-153303.png" width="32%">
-  <img src="https://i.postimg.cc/TYbWMvYq/Screenshot-20230406-153149.png" width="32%">
-  <img src="https://i.postimg.cc/bNr3QJgY/Screenshot-20230406-153206.png" width="32%">
-</p>
-<p align="center" style="margin:0">
-<img src="https://i.postimg.cc/ryB97kLM/Screenshot-20230406-151738.png" width="24%">
-<img src="https://i.postimg.cc/qM2GT5kn/Screenshot-20230406-152244.png" width="24%">
-<img src="https://i.postimg.cc/WzCYHFwv/Screenshot-20230406-150912.png" width="24%">
-<img src="https://i.postimg.cc/1XfYBc6B/Screenshot-20230406-151040.png" width="24%">
-</p>
-<p align="center" style="margin:0">
-  <img src="https://i.postimg.cc/nLdLQp1m/Screenshot-20230406-155356.png" width="32%">
-  <img src="https://i.postimg.cc/8Ck55jLD/Screenshot-20230406-155243.png" width="32%">
-  <img src="https://i.postimg.cc/QtHdQw6y/Screenshot-20230406-155648.png" width="32%">
-</p>
+## Features
 
-# ⚕️ Current state of the project
+Features inherited from Jidoujisho:
 
-**jidoujisho is eagerly looking for contributors.** If you are interested in maintaining a dictionary format, media source, an enhancement or quick action or even a new language for the application, user and developer documentation is coming soon.
+- **Player:** local video and audio, YouTube, Jellyfin, direct URLs, external subtitles (SRT, ASS, SSA), transcript, playback controls and background play.
+- **Reader:** embedded ッツ Ebook Reader for EPUB and HTMLZ books, Mokuro manga sources, WebSocket support for text hookers.
+- **Dictionary:** Yomichan, Migaku and DSL dictionaries; tap-and-drag lookups; pitch and frequency information; recursive search; dictionary history.
+- **Card creation:** export to AnkiDroid with screenshot and audio, Card Creator, Instant Export, custom export profiles, enhancements and quick actions.
+- **Other:** lyrics lookup, ChatGPT chat in the Reader tab, YouTube subtitle support, and a modular settings system.
 
-Originally built for the Japanese language learning community, jidoujisho is free and open source software, and is <b><a href="https://github.com/arianneorpilla/jidoujisho/releases">available to download here on GitHub.</a></b>
+## What this fork adds
 
-Please note that the development of the app switches between changes being implemented and being left alone for daily use. Update frequency may depend on the gravity of any issues that arise. **Hiatuses provide practical insight on usage and where development should go next.**
+- **Chinese (Mandarin) target language** with segmentation, dictionary lookup and Chinese-specific settings. See below.
+- **Per-language data profiles:** each target language (`ja-JP`, `zh-CN`, `en-US`) has its own Isar database, dictionary resources, caches, dictionary history and media source settings. Switching the target language in the settings shows a confirmation and restarts the app. App-wide settings and AnkiDroid stay shared.
+- **Anki reading fix for Chinese cards:** the `Furigana` field of new Chinese cards is filled with `<ruby>term<rt>reading</rt></ruby>`, so AnkiDroid shows pinyin on the card. Old cards with an empty `Furigana` field must be recreated or fixed in Anki.
+- **TTS Sentence Audio:** a button in the Card Creator speaks the sentence field with Google Translate TTS and stores an MP3. Long text is split into parts of up to 180 characters and joined into one file. It is registered in the default Anki mappings for `ja-JP`, `zh-CN` and `en-US`. TTS needs a network connection and sends the sentence text to Google Translate.
+- **DeepSeek provider in the Reader AI tab:** choose ChatGPT or DeepSeek in the AI settings dialog and store a separate API key for each. DeepSeek requests go to `api.deepseek.com`. Keys are provided by the user and are stored only in the local app settings.
+- **Winter theme and branding:** the app is named Yukijisho, has a winter-themed icon and splash screen, and includes a dark-blue winter theme next to light and dark. Themes switch live without restarting the app.
+- **Player fixes:** a network stream no longer closes when the app becomes inactive; notification artwork is only attached when a thumbnail file exists; a repeated Isar close no longer crashes the app.
+- **Search fix:** Chinese wildcard search with `?` matches one character, not one UTF-8 byte.
+- **Internal cleanup:** `AppModel` was split into `AppTheme`, `AppSettings` and `AppFiles`; tests cover the theme and Chinese language logic.
 
-# 📖 Using the application
+## Chinese language support
 
-### 🚨 Supported Formats
+Select `中文` as the target language in the app settings.
 
-- jidoujisho will take **video and audio formats as supported by VLC**. SDR video is recommended over HDR. Subtitles may be embedded within the video being played and selected during playback.
-- If you have trouble with storage space on your device, you may use the app as an external player for [**Jellyfin**](https://jellyfin.org/) and stream from your PC media library, complete with progress tracking and external subtitles support. 
-- If you wish to use external subtitles, they may be in **SRT, ASS or SSA format** and you may import them during playback through the menu. You may switch between different audio and subtitle tracks. Image-based subtitles such as PGS are not currently supported.
-- **Closed captions** and **auto-generated captions** are available when watching YouTube videos. <b><a href="https://www.youtube.com/watch?v=mZ0sJQC8qkE">Here is a fair sample of</a> <a href="https://www.youtube.com/watch?v=X9zw0QF12Kc">YouTube videos with such subtitles</a> <a href="https://www.youtube.com/watch?v=t1yXDcuwzpY">showcasing some very practical application use cases.</a></b> **Users are strongly advised not to use automatic captions if they cannot reliably discern their correctness.**
-- **ッツ Ebook Reader** allows reading of books in **EPUB or HTMLZ** format.
-- **Mokuro volumes** must be in HTML format, and have images in the relative directory.
-- **Make sure your Android WebView is updated before use**. This will resolve common issues that may occur with ッツ Ebook Reader or Mokuro.
-- Users may import <b><a href="https://foosoft.net/projects/yomichan/">Yomichan</a></b> dictionaries for Japanese, <b><a href="https://drive.google.com/drive/folders/1tTdLppnqMfVC5otPlX_cs4ixlIgjv_lH">some can be found here</a></b>. Note that Yomichan dictionaries using `structured-content` are currently unsupported.
-- Other supported formats include <b><a href="https://legacy.migaku.io/tools-guides/migaku-dictionary/manual/">Migaku</a></b> and <b><a href="http://lingvo.helpmax.net/en/troubleshooting/dsl-compiler/dsl-dictionary-structure/">DSL</b></a> dictionaries. 
+- **Segmentation:** vendored `dart_jieba` segmenter with the `dict.big.txt` dictionary.
+- **Dictionary search:** exact term lookup, exact pinyin lookup by the `reading` field, simplified and traditional character conversion, longest-prefix lookup, `startsWith` fallback and wildcard (`?`, `？`, `*`) search.
+- **Sentence handling:** Chinese sentence boundaries, closing quotes and brackets.
+- **Display settings:** script (`auto`, simplified, traditional), font (`auto`, Noto Sans SC, Noto Sans TC, system) and text size (12 to 32).
+- **Bundled fonts:** Noto Sans SC and Noto Sans TC. The TTU Ebook Reader gets matching font rules for Chinese.
+- **Sources:** Chinese Forvo pronunciations, YouTube `zh`, `zh-CN`, `zh-TW`, `zh-Hans` and `zh-Hant` subtitle tracks, and a default Chinese Anki mapping without Japanese-only enhancements.
+- **Licenses:** Chinese dictionary, `dart_jieba`, OpenCC tables and Noto fonts have license notices in `yuuna/assets/licenses/`.
 
-### 🚀 Getting Started
+## Screenshots
 
-A primer on the basics of the application is as follows.
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home-yukijisho-winter.png" alt="Yukijisho 2.9.1 home screen with winter theme"></td>
+    <td><img src="docs/screenshots/home-yukijisho-beta.png" alt="Yukijisho Beta 2.10.0-beta.1 home screen"></td>
+  </tr>
+  <tr>
+    <td align="center">Yukijisho 2.9.1 with the winter theme</td>
+    <td align="center">Yukijisho Beta 2.10.0-beta.1</td>
+  </tr>
+</table>
 
-* 📲 <a href="https://github.com/arianneorpilla/jidoujisho/releases/"/>**Download and install the latest release**</a> onto your Android device
-* ⏯️ Watch a video with the *Player* selecting from your **local media library** or **picking a YouTube video**
-* 📚 Start a novel with the *Reader* to launch ッツ Ebook Reader to read an **EPUB** or **HTMLZ** file
-* 🖼️ Read pre-processed manga in HTML with the **Mokuro** media source
-* 📋 **Tap a word** for instant dictionary lookups, and open the **Card Creator** or use **Instant Export**
-* ❎ You can dismiss dictionary popups by **swiping horizontally, using a volume button or tapping on the current selection**
-* ↕️ **You may swipe vertically in the player to open the transcript** in the player, and pick a time or read subtitles
-* ↔️ **Swipe horizontally** in the player to repeat the current subtitle audio
+These are real screenshots from a test phone. They show the home screen only.
 
-### 📲 Exporting to AnkiDroid
+## Installation
 
-* 📤 You may also export the current context to an **AnkiDroid card, including the current image and audio**
-* ⚠️ **If AnkiDroid is not running in the background**, you will be prompted to install or launch it
-* 🗃 **The AnkiDroid deck you last export to will be remembered** for your next export
-* 📝 **You may edit the card fields** before exporting to AnkiDroid
-* ⚛️ **Customisation of the Anki export** is possible by creating your own export profile
+1. Download the latest APK from the [Releases](../../releases) page.
+2. Allow installation from unknown sources for your file manager or browser if Android asks for it.
+3. Install the APK. For Anki export, install AnkiDroid as well.
 
-### 🙌 User Tips
+- **Package:** `app.jidoujisho.zh.beta` (Yukijisho Beta). It installs next to the original Jidoujisho (`app.arianneorpilla.yuuna`) and next to earlier `app.jidoujisho.zh` builds. Each package keeps its own data.
+- **Android:** 7.0 (API 24) or newer. The release APK is built with the `android-arm64` Flutter target and tested on arm64 phones.
+- **Signing:** current builds are signed with the local Android debug key through the `forkDebug` signing config in `yuuna/android/app/build.gradle`. This is fine for testing and beta builds, but a private release key is recommended before stable public releases.
 
-* 🇯🇵 Can't find Japanese subtitles for your media? Try finding what you need at <b><a href="https://kitsunekko.net">kitsunekko</a></b> or <b><a href="https://github.com/orgs/Nekomoekissaten-SUB/projects/1">Nekomoekisatten</a></b>
-* 🔮 Customise your workflow by trying out different **enhancements and quick actions**
-* 🈲 Monolingually transitioning? **Collapse your bilingual dictionaries by default**, and split your export fields between expanded and collapsed meanings.
-* 📡 You can use [**Jellyfin**](https://jellyfin.org/) to stream media from your PC, complete with progress tracking and external subtitle support
-* 🖐️ **Double tap on a character** when reading a meaning to **quickly select it as a word and recursively search**
-* 📑 **External subtitles with the same name as the selected video file** will be loaded by default
-* 📰 You can get **example sentences** from Massif, Tatoeba or ImmersionKit if a sentence you find is too hard
-* ⏲️ If your subtitles are off, you can **set the delay** or **pad the exported audio time with an allowance**
-* ✊ **Export a range of multiple subtitles** by holding onto a subtitle aside from the current one in the transcript
-* 📹 The quality closest to the **last selected quality** will be selected by default for YouTube videos
-* 💬 **If your video has burned-in subtitles,** you may use the blur widget under player options to hide them
-* ✂️ Reading manga? You can **crop an image** before exporting a card
-* 🎧 **Listening to an audiobook?** You can read with subtitles during playback by opening the transcript and clicking on the upper-right icon
-* 🔔 You can listen in the background by turning on **background play** with
-**live subtitle previews in media notifications** with controls
-* 🪡 **Limit export to a single dictionary** by selecting the button on the rightmost tag of a dictionary entry
-* 📜 **Tap on a field's icon** in the Card Creator to **lock the field**, which can be useful if exporting the same sentence multiple times
-* 🤖 Users may chat in various languages supported by ChatGPT.  **Users are advised not to heavily rely on an AI language model if they cannot accurately distinguish its correctness and accuracy.**
+## Updating
 
-# 👥 Contribution and attribution
+Install the new APK over the old one. Do not uninstall the app first.
+
+- Android accepts an update only when the package name and signing key are the same.
+- The fork keeps the package name, Hive keys and Isar folders the same between updates, so settings, dictionaries and profiles stay in place.
+- If Android shows "App not installed", the installed build was probably signed with a different key. Removing it deletes its data. Make a backup first if needed.
+- The beta package is separate from the upstream app and from the `app.jidoujisho.zh` package. Updates of one package do not touch the data of the others.
+
+## Building from source
+
+Requirements:
+
+- Flutter `3.13.5` (Dart `3.1.2`), as pinned in `yuuna/.fvmrc` and `yuuna/.metadata`.
+- JDK 11 or 17 and the Android SDK.
+- Network access for Flutter and Gradle dependencies.
+
+```bash
+cd yuuna
+flutter pub get
+flutter build apk --target-platform android-arm64 --no-pub
+```
+
+The APK is written to `yuuna/build/app/outputs/flutter-apk/`.
+
+Useful checks:
+
+```bash
+cd yuuna
+flutter analyze --no-fatal-infos --no-fatal-warnings
+flutter test
+```
+
+Notes:
+
+- The release build uses the signing config `forkDebug`, which reads `~/.android/debug.keystore` (password `android`, alias `androiddebugkey`). Create that file or change the signing config before you distribute builds.
+- On Windows without Developer Mode, Flutter cannot create `.symlinks/plugins`. Create the links or enable Developer Mode before Flutter commands.
+- Upstream's generated files are committed. Run `flutter pub run build_runner build --delete-conflicting-outputs` only if you change models or i18n sources.
+- GitHub Actions runs analyze, tests and the arm64 build on every change to `yuuna/**`; see `.github/workflows/main.yml`.
+
+## Compatibility
+
+- **Android only** in this fork. The `ios/` and `windows/` folders come from upstream; this fork does not build or test them.
+- Tested on a physical Android 16 phone (Xiaomi, HyperOS, arm64) and on Android 11 and Android 16 emulators.
+- **16 KB page-size devices are not supported yet.** APKs install with a warning, but the arm64 build crashes at launch because native libraries use 4 KB alignment. This needs a newer Flutter engine and native libraries built with 16 KB alignment.
+- AnkiDroid is needed for card export and for the Anki integration. Other features that call external services (YouTube, Forvo, ChatGPT, DeepSeek, Google TTS) need network access and depend on those services.
+
+## Known limitations
+
+- This is a **beta**. Some recent features were checked by static analysis and on a device only partly. Manual checks on the phone were not done for: language profile switching, the DeepSeek dialog and a live request, the TTS button, and creating a new Chinese card in AnkiDroid (the phone blocked simulated input).
+- Existing Chinese Anki cards with an empty `Furigana` field do not show pinyin. Only cards created after the fix fill `Furigana` automatically.
+- The app UI uses English labels. New settings captions are in English.
+- Pinyin lookup matches the `reading` field exactly. There is no tone-insensitive or fuzzy pinyin search.
+- Simplified and traditional conversion is character by character and does not convert regional phrases.
+- `dict.big.txt` is loaded from text on first use. The first start with Chinese can take a moment.
+- More details are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Credits and upstream
+
+Original Jidoujisho, its design and most of the code were made by **Arianne Orpilla** ([arianneorpilla](https://github.com/arianneorpilla)) and the Jidoujisho contributors.
+
+- Upstream repository: <https://github.com/arianneorpilla/jidoujisho>
+- Base version: Jidoujisho `2.9.1`, commit `cc7e49256bb81a64f6bcabfa2bb9a75920bba293`
+- Original logo and branding: suzy and Aaron Marbella. The fork icon and splash images are a modified winter variant.
+- Upstream docs, FAQ and wiki: <https://github.com/arianneorpilla/jidoujisho/wiki>
+
+Changes made by this fork are listed in [CHANGELOG.md](CHANGELOG.md). This fork does not claim to be the official Jidoujisho app.
 
 <!-- readme: contributors -start -->
-<table>
-<tr>
-    <td align="center">
-        <a href="https://github.com/arianneorpilla">
-            <img src="https://avatars.githubusercontent.com/u/11363922?v=4" width="100;" alt="arianneorpilla"/>
-            <br />
-            <sub><b>arianneorpilla</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/m-edlund">
-            <img src="https://avatars.githubusercontent.com/u/44649263?v=4" width="100;" alt="m-edlund"/>
-            <br />
-            <sub><b>m-edlund</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/chrispavs">
-            <img src="https://avatars.githubusercontent.com/u/21095600?v=4" width="100;" alt="chrispavs"/>
-            <br />
-            <sub><b>chrispavs</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/Aegyo">
-            <img src="https://avatars.githubusercontent.com/u/4183969?v=4" width="100;" alt="Aegyo"/>
-            <br />
-            <sub><b>Aegyo</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/Aquafina-water-bottle">
-            <img src="https://avatars.githubusercontent.com/u/17107540?v=4" width="100;" alt="Aquafina-water-bottle"/>
-            <br />
-            <sub><b>Aquafina-water-bottle</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/Natsume-197">
-            <img src="https://avatars.githubusercontent.com/u/36428207?v=4" width="100;" alt="Natsume-197"/>
-            <br />
-            <sub><b>Natsume-197</b></sub>
-        </a>
-    </td></tr>
-<tr>
-    <td align="center">
-        <a href="https://github.com/MarvNC">
-            <img src="https://avatars.githubusercontent.com/u/17340496?v=4" width="100;" alt="MarvNC"/>
-            <br />
-            <sub><b>MarvNC</b></sub>
-        </a>
-    </td>
-    <td align="center">
-        <a href="https://github.com/TheAtlasRises">
-            <img src="https://avatars.githubusercontent.com/u/106642434?v=4" width="100;" alt="TheAtlasRises"/>
-            <br />
-            <sub><b>TheAtlasRises</b></sub>
-        </a>
-    </td></tr>
-</table>
+See the upstream project and this repository for contributor lists.
 <!-- readme: contributors -end -->
 
-jidoujisho is written in <b><a href="https://dart.dev/">Dart</a></b> and powered by <b><a href="https://flutter.dev/">Flutter</a></b>, and is made available under the <b><a href="https://www.gnu.org/licenses/gpl-3.0.en.html">GNU General Public License 3.0</a></b>.
+Third-party components bundled with the app (full texts are in `yuuna/assets/licenses/`):
 
-Database enabled by <b><a href="https://isar.dev">Isar</a></b> and <b><a href="https://docs.hivedb.dev/">Hive</a></b>. Reader via a self-hosted <b><a href="https://reader.ttsu.app/">ッツ Ebook Reader</b></a>. <b><a href="https://github.com/kha-white/mokuro">Mokuro</b></a> for manga reading. Video streaming via <b><a href="https://youtube.com/">YouTube</a></b>. Chat service via <a href="https://chat.openai.com"><b>ChatGPT</a></b>.
+| Component | License |
+| --- | --- |
+| Jidoujisho / Yukijisho code | GPL-3.0 |
+| `dart_jieba` | MIT |
+| `dict.big.txt` (from jieba_flutter) | GPL-3.0 |
+| OpenCC conversion tables | Apache-2.0 |
+| Noto Sans SC / Noto Sans TC fonts | SIL OFL 1.1 |
+| ッツ Ebook Reader | BSD-3-Clause |
+| IPADIC | NAIST license |
+| Ve | MIT |
+| `youtube_explode_dart` (vendored) | BSD-3-Clause |
 
-Image search via <b><a href="https://bing.com//">Bing</a></b>. Audio search via <b><a href="https://forvo.com//">Forvo</a></b> and <b><a href="https://www.japanesepod101.com">JapanesePod101</a></b>. Example sentences from <b><a href="https://massif.la">Massif</a></b>, <b><a href="https://tatoeba.org/">Tatoeba</a></b> and <a href="https://www.immersionkit.com/"><b>ImmersionKit</b></a>. Lyrics from <a href="https://google.com"><b>Google</a></b> and <a href="https://uta-net.com"><b>Uta-Net</b></a>.
+Other Flutter and Dart dependencies use their own licenses, which Flutter shows in the app's license page.
 
-Natural language processing tools include <b><a href="https://github.com/Kimtaro/ve">Ve</a></b> and <b><a href="https://pub.dev/packages/mecab_dart">MeCab</a></b> for Japanese. Special thanks to the <b><a href="https://foosoft.net/projects/yomichan/">Yomichan</b></a> project.
+## License
 
-If you like what I've done so far, you can help me out by testing the application on various devices so that I can gauge the compatibility of the application with different versions of Android, <b><a href="https://www.ko-fi.com/arianneorpilla">making a donation</a></b> or collaborating with me on further improvements.
+Yukijisho is free software under the **GNU General Public License v3.0**. The full license text is in [LICENSE](LICENSE).
 
-The logo of the application is both by <b><a href="https://88suzysuzy.carrd.co/">suzy</b></a> and <b><a href="https://www.buymeacoffee.com/marblesaa">Aaron Marbella</a></b>, support their awesome work if you can!
+This fork is a modified version of Jidoujisho and is distributed under the same license. If you distribute a build of this fork, the GPL-3.0 requires you to provide the corresponding source code and keep the license and copyright notices. The source for released builds is this repository. This text is a summary, not legal advice.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report security problems as described in [SECURITY.md](SECURITY.md). Plans are in [ROADMAP.md](ROADMAP.md).
+

@@ -38,6 +38,32 @@ class ReaderChatgptSource extends ReaderMediaSource {
     await setPreference(key: 'openai_api_key', value: value);
   }
 
+  /// Used to get the DeepSeek API key.
+  String? get deepSeekApiKey {
+    return getPreference<String?>(key: 'deepseek_api_key', defaultValue: null);
+  }
+
+  /// Used to persist the DeepSeek API key.
+  Future<void> setDeepSeekApiKey(String? value) async {
+    await setPreference(key: 'deepseek_api_key', value: value);
+  }
+
+  /// The selected AI provider: 'chatgpt' or 'deepseek'.
+  String get provider {
+    return getPreference<String>(key: 'ai_provider', defaultValue: 'chatgpt');
+  }
+
+  /// Used to persist the selected AI provider.
+  Future<void> setProvider(String value) async {
+    await setPreference(key: 'ai_provider', value: value);
+  }
+
+  /// Whether DeepSeek is the selected provider.
+  bool get usesDeepSeek => provider == 'deepseek';
+
+  /// API key of the selected provider.
+  String? get activeApiKey => usesDeepSeek ? deepSeekApiKey : apiKey;
+
   /// Access token used for sending messages.
   String? messageAccessToken;
 
@@ -52,7 +78,7 @@ class ReaderChatgptSource extends ReaderMediaSource {
   BaseSourcePage buildLaunchPage({
     MediaItem? item,
   }) {
-    throw UnsupportedError('ChatGPT source does not launch any page');
+    throw UnsupportedError('AI chat source does not launch any page');
   }
 
   @override

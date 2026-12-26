@@ -4,6 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:spaces/spaces.dart';
 import 'package:subtitle/subtitle.dart';
 import 'package:yuuna/creator.dart';
+import 'package:yuuna/language.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
@@ -299,6 +300,31 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   }
 
   Future<void> exportCard() async {
+    // If the term audio is still missing (for example the term was typed
+    // after the creator opened, or the TTS request is still running), fetch
+    // the Chinese term audio now so it is always included in the card.
+    if (appModel.targetLanguage is ChineseLanguage &&
+        AudioField.instance.exportFile == null) {
+      String term =
+          creatorModel.getFieldController(TermField.instance).text.trim();
+      Enhancement? enhancement = appModel.lastSelectedMapping
+          .getAutoFieldEnhancement(appModel: appModel, field: AudioField.instance);
+      if (enhancement is! ForvoAudioEnhancement) {
+        enhancement =
+            appModel.enhancements[AudioField.instance]?[ForvoAudioEnhancement.key];
+      }
+      if (term.isNotEmpty && enhancement is ForvoAudioEnhancement) {
+        debugPrint('Term audio missing at export, fetching for "$term"');
+        await enhancement.enhanceCreatorParams(
+          context: context,
+          ref: ref,
+          appModel: appModel,
+          creatorModel: creatorModel,
+          cause: EnhancementTriggerCause.auto,
+        );
+      }
+    }
+
     await appModel.addNote(
       creatorFieldValues: creatorModel.getExportDetails(ref),
       mapping: appModel.lastSelectedMapping,
@@ -1068,7 +1094,8 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         return JidoujishoIconButton(
             tooltip: locked ? t.field_unlock : t.field_lock,
             size: textTheme.titleLarge?.fontSize,
-            enabledColor: locked ? Colors.red : null,
+            enabledColor:
+                locked ? Theme.of(context).colorScheme.primary : null,
             icon: locked ? Icons.lock : field.icon,
             onTap: () {
               creatorModel.toggleLock(field);
@@ -1159,7 +1186,8 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         return JidoujishoIconButton(
           size: Theme.of(context).textTheme.titleLarge?.fontSize,
           tooltip: t.close_on_export,
-          enabledColor: value ? Colors.red : null,
+          enabledColor:
+              value ? Theme.of(context).colorScheme.primary : null,
           icon: Icons.exit_to_app,
           onTap: () {
             appModel.toggleCloseCreatorOnExport();

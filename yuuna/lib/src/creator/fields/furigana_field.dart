@@ -34,6 +34,15 @@ class FuriganaField extends Field {
     required bool creatorJustLaunched,
     required String? dictionaryName,
   }) {
+    if (appModel.targetLanguage is ChineseLanguage) {
+      String term = heading.term;
+      String reading = heading.reading;
+      if (term.trim().isEmpty || reading.trim().isEmpty) {
+        return '';
+      }
+      return '<ruby>$term<rt>$reading</rt></ruby>';
+    }
+
     if (appModel.targetLanguage is! JapaneseLanguage) {
       return null;
     }

@@ -80,6 +80,10 @@ abstract class MediaSource {
   /// See [generateAudio].
   final bool overridesAutoAudio;
 
+  /// Active language profile key, set by [AppModel] before sources initialise.
+  /// Source preferences are stored separately for each language profile.
+  static String profileKey = '';
+
   /// Used for accessing persistent key-value data specific to this source.
   /// See [initialise].
   late final Box _preferences;
@@ -92,7 +96,9 @@ abstract class MediaSource {
     if (_initialised) {
       return;
     } else {
-      _preferences = await Hive.openBox(uniqueKey);
+      _preferences = await Hive.openBox(
+        profileKey.isEmpty ? uniqueKey : '${uniqueKey}_$profileKey',
+      );
 
       await prepareResources();
       _initialised = true;
