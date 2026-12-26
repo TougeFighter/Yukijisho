@@ -2,6 +2,8 @@
 
 <p align="center"><img src="docs/icon.png" alt="Yukijisho icon" width="320"></p>
 
+<p align="center"><a href="https://boosty.to/tougefighter/donate"><img src="https://img.shields.io/badge/%E2%9D%A4%EF%B8%8F%20Donate-Boosty-ff5c5c?style=for-the-badge" alt="Donate via Boosty"></a></p>
+
 **Yukijisho** is an independent, community fork of [Jidoujisho](https://github.com/arianneorpilla/jidoujisho), a full-featured immersion language learning suite for Android. This fork adds Mandarin Chinese support, per-language data profiles, AI provider choice, sentence TTS, Anki reading fixes and other quality-of-life changes.
 
 > **Not official.** Yukijisho is not the official continuation of Jidoujisho. It is not affiliated with or endorsed by the original author (arianneorpilla). All original work and credit belong to the Jidoujisho project and its contributors.

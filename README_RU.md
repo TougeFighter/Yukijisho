@@ -2,6 +2,8 @@
 
 <p align="center"><img src="docs/icon.png" alt="Иконка Yukijisho" width="320"></p>
 
+<p align="center"><a href="https://boosty.to/tougefighter/donate"><img src="https://img.shields.io/badge/%E2%9D%A4%EF%B8%8F%20%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-Boosty-ff5c5c?style=for-the-badge" alt="Поддержать проект через Boosty"></a></p>
+
 **Yukijisho** — независимый общественный форк [Jidoujisho](https://github.com/arianneorpilla/jidoujisho), мобильного приложения для изучения языков методом погружения. Форк добавляет поддержку китайского языка, отдельные профили данных для каждого языка, выбор AI-провайдера, озвучку предложений, исправление чтения в карточках Anki и другие улучшения.
 
 > **Не официальная версия.** Yukijisho не является официальным продолжением Jidoujisho. Проект не связан с автором оригинала (arianneorpilla) и не одобрен им. Все права на оригинальную работу принадлежат проекту Jidoujisho и его участникам.
