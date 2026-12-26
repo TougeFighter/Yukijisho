@@ -9,7 +9,7 @@
 ## Contents
 
 - [About](#about)
-- [Features](#features)
+- [What the app can do](#what-the-app-can-do)
 - [What this fork adds](#what-this-fork-adds)
 - [Chinese language support](#chinese-language-support)
 - [Screenshots](#screenshots)
@@ -24,21 +24,48 @@
 
 ## About
 
-Jidoujisho is a video player, reading aid, dictionary and flashcard creation toolkit for language learners. Yukijisho keeps the original application and its workflow, and adds features that are useful for Chinese learners and for users who study more than one language.
+Yukijisho is an Android app for learning languages by immersion: watching videos, reading books and making flashcards from the words you find. It puts a video player, a reader, a dictionary and Anki card creation in one app. You do not need to switch between separate apps for lookup and card creation.
+
+Yukijisho is a fork of [Jidoujisho](https://github.com/arianneorpilla/jidoujisho). It keeps the original application and its workflow, and adds Chinese support and other features.
 
 Yukijisho is planned as a universal tool for learning any language. The goal is support for all languages over time. Chinese and Japanese are supported now; other languages will be added later. To ask for the language you need sooner, write to [@onetwothrr](https://t.me/onetwothrr) on Telegram.
 
 The current source tree builds **Yukijisho Beta** (version `2.10.0-beta.1`, version code `209`, package `app.jidoujisho.zh.beta`).
 
-## Features
+## What the app can do
 
-Features inherited from Jidoujisho:
+**Player**
 
-- **Player:** local video and audio, YouTube, Jellyfin, direct URLs, external subtitles (SRT, ASS, SSA), transcript, playback controls and background play.
-- **Reader:** embedded ッツ Ebook Reader for EPUB and HTMLZ books, Mokuro manga sources, WebSocket support for text hookers.
-- **Dictionary:** Yomichan, Migaku and DSL dictionaries; tap-and-drag lookups; pitch and frequency information; recursive search; dictionary history.
-- **Card creation:** export to AnkiDroid with screenshot and audio, Card Creator, Instant Export, custom export profiles, enhancements and quick actions.
-- **Other:** lyrics lookup, ChatGPT chat in the Reader tab, YouTube subtitle support, and a modular settings system.
+- Play local video and audio files, YouTube videos, Jellyfin libraries and direct URLs.
+- Load external subtitles in SRT, ASS and SSA formats, or use a transcript.
+- Tap or select a word in the subtitles to see its reading and meaning.
+- Control playback: speed, subtitle repeat and background play.
+- Use YouTube subtitle tracks and search for lyrics.
+
+**Reader**
+
+- Read EPUB and HTMLZ books in the built-in ッツ Ebook Reader.
+- Read Mokuro manga sources.
+- Connect text hookers over WebSocket to get text from games and visual novels.
+- Use the ChatGPT or DeepSeek chat in the Reader tab for extra explanation.
+
+**Dictionary**
+
+- Import Yomichan, Migaku and DSL dictionaries.
+- Look up words by tapping or dragging over the text.
+- See pitch accent and frequency information.
+- Use recursive search, dictionary history and wildcard search.
+
+**Cards in AnkiDroid**
+
+- Send a word or sentence to AnkiDroid with one action.
+- Add a screenshot from the video and audio of the sentence to the card.
+- Use Card Creator for full control, Instant Export for speed, and custom export profiles, enhancements and quick actions.
+- Enhancements add extra fields and data, for example sentence audio or pitch information.
+
+**Other**
+
+- Modular settings, light, dark and winter themes.
 
 ## What this fork adds
 
